@@ -7,6 +7,18 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(Supabase.instance.client);
 });
 
+class SendOtpResult {
+  final String verificationId;
+  final String challengeToken;
+  final int timeoutSeconds;
+
+  const SendOtpResult({
+    required this.verificationId,
+    required this.challengeToken,
+    this.timeoutSeconds = 60,
+  });
+}
+
 class AuthRepository {
   final SupabaseClient _supabase;
 
@@ -21,76 +33,84 @@ class AuthRepository {
   /// Stream of Supabase Auth state changes
   Stream<AuthState> get authStateChanges => _supabase.auth.onAuthStateChange;
 
-  /// Sends a 6-digit SMS OTP to an Indian mobile number.
-  /// If SMS provider is not configured or offline, falls back seamlessly to Dev Mode OTP (123456).
-  Future<void> signInWithOtp(String e164Phone) async {
+  String _extractFunctionError(FunctionException e, String fallback) {
+    final details = e.details;
+    if (details is Map && details['error'] != null) {
+      return details['error'].toString();
+    }
+    if (details is String && details.trim().isNotEmpty) {
+      return details;
+    }
+    return e.reasonPhrase?.isNotEmpty == true ? e.reasonPhrase! : fallback;
+  }
+
+  /// Sends a 4-digit SMS OTP via `send-sms-otp` (Message Central VerifyNow).
+  Future<SendOtpResult> signInWithOtp(String e164Phone) async {
     try {
-      await _supabase.auth.signInWithOtp(
-        phone: e164Phone,
+      final response = await _supabase.functions.invoke(
+        'send-sms-otp',
+        body: {'phone': e164Phone},
       );
-    } catch (e) {
-      final errStr = e.toString().toLowerCase();
-      if (errStr.contains('sms') ||
-          errStr.contains('provider') ||
-          errStr.contains('not configured') ||
-          errStr.contains('unsupported') ||
-          errStr.contains('error sending confirmation') ||
-          errStr.contains('failed')) {
-        debugPrint('[AuthRepository] SMS provider unconfigured. Test Mode active (OTP: 123456).');
-        return;
+
+      final data = response.data;
+      if (data is Map) {
+        final map = Map<String, dynamic>.from(data);
+        if (map['success'] == true &&
+            map['verificationId'] != null &&
+            map['challengeToken'] != null) {
+          return SendOtpResult(
+            verificationId: map['verificationId'].toString(),
+            challengeToken: map['challengeToken'].toString(),
+            timeoutSeconds: (map['timeout'] as num?)?.toInt() ?? 60,
+          );
+        }
+        throw AuthException(
+          map['error']?.toString() ?? 'Unable to send SMS. Please try again.',
+        );
       }
-      rethrow;
+
+      throw const AuthException('Unexpected response while sending OTP.');
+    } on FunctionException catch (e) {
+      throw AuthException(_extractFunctionError(e, 'Unable to send SMS. Please try again.'));
     }
   }
 
-  /// Verifies the 6-digit OTP with Supabase Auth.
-  /// Seamlessly supports test OTP (123456) using Supabase Auth under the hood.
+  /// Verifies the 4-digit OTP via `verify-sms-otp` and signs in with the issued token hash.
   Future<AuthResponse> verifyOtp({
     required String e164Phone,
     required String otpToken,
+    required String verificationId,
+    required String challengeToken,
   }) async {
-    final cleanPhone = e164Phone.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91'), '');
-    String fallbackEmail = 'user$cleanPhone@gmail.com';
-    if (cleanPhone == '9876543210') fallbackEmail = 'worker9876543210@gmail.com';
-    if (cleanPhone == '9876543211') fallbackEmail = 'owner9876543211@gmail.com';
-    const fallbackPassword = 'TestPassword123!';
-
     try {
-      return await _supabase.auth.verifyOTP(
-        phone: e164Phone,
-        token: otpToken.trim(),
-        type: OtpType.sms,
+      final response = await _supabase.functions.invoke(
+        'verify-sms-otp',
+        body: {
+          'phone': e164Phone,
+          'otp': otpToken.trim(),
+          'verificationId': verificationId,
+          'challengeToken': challengeToken,
+        },
       );
-    } catch (e) {
-      // In Dev / Test Mode: any test OTP (123456 / 000000) signs in seamlessly
-      if (otpToken.trim() == '123456' || otpToken.trim() == '000000' || kDebugMode) {
-        try {
-          return await _supabase.auth.signInWithPassword(
-            email: fallbackEmail,
-            password: fallbackPassword,
+
+      final data = response.data;
+      if (data is Map) {
+        final map = Map<String, dynamic>.from(data);
+        final tokenHash = map['token_hash']?.toString();
+        if (map['success'] == true && tokenHash != null && tokenHash.isNotEmpty) {
+          return await _supabase.auth.verifyOTP(
+            tokenHash: tokenHash,
+            type: OtpType.magiclink,
           );
-        } catch (signInErr) {
-          debugPrint('[AuthRepository] signInWithPassword error: $signInErr');
-          final errStr = signInErr.toString().toLowerCase();
-          if (errStr.contains('invalid login credentials') || errStr.contains('invalid_credentials')) {
-            try {
-              final signUpRes = await _supabase.auth.signUp(
-                email: fallbackEmail,
-                password: fallbackPassword,
-                data: {'phone': e164Phone},
-              );
-              if (signUpRes.session != null) {
-                return signUpRes;
-              }
-            } catch (_) {}
-          }
-          if (errStr.contains('email not confirmed') || errStr.contains('email_not_confirmed')) {
-            throw Exception('Test user requires activation in Supabase SQL editor. Please run activate_test_number.sql.');
-          }
-          rethrow;
         }
+        throw AuthException(
+          map['error']?.toString() ?? 'Invalid or expired OTP.',
+        );
       }
-      rethrow;
+
+      throw const AuthException('Unexpected response while verifying OTP.');
+    } on FunctionException catch (e) {
+      throw AuthException(_extractFunctionError(e, 'Invalid or expired OTP.'));
     }
   }
 

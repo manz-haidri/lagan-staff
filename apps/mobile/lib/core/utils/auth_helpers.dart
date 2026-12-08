@@ -2,7 +2,7 @@ class AuthHelpers {
   /// Cleans any non-digit characters and strips a leading country code (+91 or 91)
   static String cleanPhoneNumber(String rawPhone) {
     String digitsOnly = rawPhone.replaceAll(RegExp(r'\D'), '');
-    if (digitsOnly.length > 10 && digitsOnly.startsWith('91')) {
+    while (digitsOnly.length > 10 && digitsOnly.startsWith('91')) {
       digitsOnly = digitsOnly.substring(2);
     }
     return digitsOnly;
@@ -20,9 +20,9 @@ class AuthHelpers {
     return RegExp(r'^[6-9]\d{9}$').hasMatch(cleaned);
   }
 
-  /// Validates a standard 6-digit SMS OTP
-  static bool isValidSixDigitOtp(String otp) {
-    return RegExp(r'^\d{6}$').hasMatch(otp.trim());
+  /// Validates a standard 4-digit SMS OTP
+  static bool isValidFourDigitOtp(String otp) {
+    return RegExp(r'^\d{4}$').hasMatch(otp.trim());
   }
 
   /// Validates a 4-digit security PIN
@@ -49,13 +49,13 @@ class AuthHelpers {
 
   /// Extracts display 10-digit phone number from synthetic email or E.164 string
   static String extractPhoneDisplay(String phoneOrEmail) {
-    if (phoneOrEmail.contains('@')) {
-      return phoneOrEmail.split('@').first;
-    }
-    final cleaned = cleanPhoneNumber(phoneOrEmail);
+    final raw = phoneOrEmail.contains('@')
+        ? phoneOrEmail.split('@').first
+        : phoneOrEmail;
+    final cleaned = cleanPhoneNumber(raw);
     if (cleaned.length == 10) {
       return cleaned;
     }
-    return phoneOrEmail;
+    return raw;
   }
 }

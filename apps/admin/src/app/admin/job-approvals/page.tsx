@@ -136,14 +136,14 @@ export default function AdminJobApprovalsPage() {
               setLoading(true);
               loadData();
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
           <Link
             href="/admin/jobs"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
           >
             <span>All Jobs</span>
           </Link>
@@ -168,11 +168,11 @@ export default function AdminJobApprovalsPage() {
       {/* Queue Cards */}
       <div className="mt-6 space-y-4">
         {loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-xs text-slate-400 shadow-xs">
+          <div className="rounded-xl border border-[#EAE5DC] bg-white p-12 text-center text-xs text-slate-400 shadow-xs">
             Loading approval queue...
           </div>
         ) : queue.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-xs">
+          <div className="rounded-xl border border-[#EAE5DC] bg-white p-12 text-center shadow-xs">
             <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500 mb-2" />
             <h3 className="text-sm font-bold text-slate-900">Queue is Clear!</h3>
             <p className="mt-1 text-xs text-slate-500">
@@ -183,12 +183,12 @@ export default function AdminJobApprovalsPage() {
           queue.map((job) => (
             <div
               key={job.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300"
+              className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs transition hover:border-slate-300"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1.5 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-indigo-50 border border-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-900 uppercase">
+                    <span className="rounded bg-[#FFF3E8] border border-[#F3DFCE] px-2 py-0.5 text-[10px] font-bold text-[#1F1F1F] uppercase">
                       {job.category_name}
                     </span>
                     {job.is_first_job && (
@@ -278,7 +278,7 @@ export default function AdminJobApprovalsPage() {
 
                   <Link
                     href={`/admin/job-approvals/${job.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-900 hover:underline pt-1"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F1F1F] hover:underline pt-1"
                   >
                     <Eye className="h-3 w-3" />
                     <span>Deep Inspection</span>

@@ -1,181 +1,119 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { AdminShell } from '@/components/layout/AdminShell';
-import { fetchDashboardMetrics } from '@/lib/dashboard-service';
-import {
-  TrendingUp,
-  MapPin,
-} from 'lucide-react';
+import { fetchDashboardMetricsClient, type DashboardMetrics, type DashboardMetricsStatus } from '@/lib/dashboard-service';
+import { BarChart3, Users, Building2, CalendarCheck, RefreshCw, Lock } from 'lucide-react';
 
-export default async function AdminAnalyticsPage() {
-  const m = await fetchDashboardMetrics();
+export default function AdminAnalyticsPage() {
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+  const [status, setStatus] = useState<DashboardMetricsStatus>('ok');
+  const [loading, setLoading] = useState(true);
 
-  const totalAttendance = m.attendance.total_records || (m.attendance.present + m.attendance.no_show);
-  const presentRate = totalAttendance > 0
-    ? Math.round((m.attendance.present / totalAttendance) * 100)
-    : 92;
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const res = await fetchDashboardMetricsClient();
+      if (!active) return;
+      setMetrics(res.metrics);
+      setStatus(res.status);
+      setLoading(false);
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const cards = metrics && [
+    {
+      label: 'Attendance rate',
+      value:
+        metrics.attendance.total_records > 0
+          ? Math.round((100 * metrics.attendance.present) / metrics.attendance.total_records) + '%'
+          : 'No attendance records',
+      icon: BarChart3,
+      accent: 'text-[#F37021] bg-[#FFF1E4]',
+    },
+    {
+      label: 'Workers per job',
+      value:
+        metrics.jobs.total_jobs > 0
+          ? (metrics.users.total_workers / metrics.jobs.total_jobs).toFixed(1)
+          : 'No jobs',
+      icon: Users,
+      accent: 'text-[#232323] bg-[#F4F0EA]',
+    },
+    {
+      label: 'Verified businesses',
+      value: metrics.users.verified_businesses,
+      icon: Building2,
+      accent: 'text-[#F37021] bg-[#FFF1E4]',
+    },
+    {
+      label: 'Completed shifts',
+      value: metrics.bookings.completed_bookings,
+      icon: CalendarCheck,
+      accent: 'text-[#232323] bg-[#F4F0EA]',
+    },
+  ];
 
   return (
     <AdminShell>
-      {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black tracking-tight text-slate-900">
-              Marketplace Analytics & Reports
-            </h1>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
-              Ghazipur District Live
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 font-medium">
-            Aggregated workforce liquidity, attendance reliability, and category distribution.
-          </p>
-        </div>
+      <div className="animate-fade-up">
+        <h1 className="text-2xl font-black tracking-tight text-[#1F1F1F]">Analytics</h1>
+        <p className="text-xs font-medium text-[#736D65]">
+          Key marketplace performance ratios across Ghazipur shifts & businesses.
+        </p>
       </div>
 
-      {/* Top 4 Performance Cards */}
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500">Gate Attendance Rate</span>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{presentRate}%</span>
-            <span className="text-xs font-bold text-emerald-600">Reliable</span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {m.attendance.present} checked-in vs {m.attendance.no_show} no-shows
-          </p>
+      {loading ? (
+        <div className="mt-6 flex items-center gap-2 rounded-3xl border border-[#EAE5DC] bg-white p-6 text-xs font-medium text-[#736D65]">
+          <RefreshCw className="h-4 w-4 animate-spin text-[#F37021]" />
+          <span>Loading live analytics...</span>
         </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500">Worker-to-Job Ratio</span>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">
-              {m.jobs.total_jobs > 0 ? (m.users.total_workers / m.jobs.total_jobs).toFixed(1) : '3.5'}x
-            </span>
-            <span className="text-xs font-bold text-indigo-600">Liquidity Healthy</span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {m.users.total_workers} gig workers ready in district
+      ) : cards ? (
+        <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-up">
+          {cards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.label}
+                className="rounded-3xl border border-[#EAE5DC] bg-white p-5 shadow-[0_2px_12px_rgba(24,20,16,0.03)] card-hover-lift"
+              >
+                <div className="flex items-center justify-between">
+                  <dt className="text-xs font-semibold text-[#736D65]">{card.label}</dt>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.accent}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                </div>
+                <dd className="mt-3 text-2xl font-black text-[#1F1F1F]">{card.value}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : (
+        <div
+          role="status"
+          className="mt-6 rounded-3xl border border-[#EAE5DC] bg-white p-6 text-xs font-medium text-[#736D65]"
+        >
+          <p>
+            {status === 'unauthenticated'
+              ? 'Sign in as an Admin to view live analytics.'
+              : 'Analytics data is unavailable.'}
           </p>
+          {status === 'unauthenticated' && (
+            <Link
+              href="/login"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#232323] px-4 py-2 text-xs font-semibold text-white btn-tactile"
+            >
+              <Lock className="h-3.5 w-3.5 text-[#F37021]" />
+              <span>Sign In</span>
+            </Link>
+          )}
         </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500">Verified Business Base</span>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{m.users.verified_businesses}</span>
-            <span className="text-xs font-bold text-emerald-600">
-              {m.users.pending_business_verifications} pending
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Banquet lawns, caterers & tent houses
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500">Shift Completion Rate</span>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{m.bookings.completed_bookings}</span>
-            <span className="text-xs font-bold text-emerald-600">Shifts Logged</span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Verified completed work records
-          </p>
-        </div>
-      </div>
-
-      {/* Category Breakdown & Shift Demand */}
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Category Share */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-indigo-700" />
-            Worker Category Distribution in Ghazipur
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Breakdown of registered workers by specialization.
-          </p>
-
-          <div className="mt-6 space-y-4 text-xs">
-            <div>
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>वेटर (Waiters & Beverage Servers)</span>
-                <span>42%</span>
-              </div>
-              <div className="mt-1 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full bg-indigo-600 rounded-full" style={{ width: '42%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>हलवाई हेल्पर (Halwai & Kitchen Staff)</span>
-                <span>28%</span>
-              </div>
-              <div className="mt-1 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full bg-amber-500 rounded-full" style={{ width: '28%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>सफाई कर्मी (Dishwashing & Venue Cleaners)</span>
-                <span>16%</span>
-              </div>
-              <div className="mt-1 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '16%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>लोडर / टेंट हेल्पर (Loaders & Riggers)</span>
-                <span>14%</span>
-              </div>
-              <div className="mt-1 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full bg-blue-500 rounded-full" style={{ width: '14%' }} />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Localities & Territorial Coverage */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-indigo-700" />
-            Territorial Density in Ghazipur District
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Operational cluster coverage across urban and rural blocks.
-          </p>
-
-          <div className="mt-6 grid grid-cols-2 gap-4 text-xs">
-            <div className="rounded-lg bg-slate-50 p-4 border border-slate-200">
-              <span className="font-bold text-slate-900 block">Lanka / PG College</span>
-              <span className="text-[11px] text-slate-500">Major banquet corridor</span>
-              <div className="mt-2 text-base font-black text-indigo-950">High Density</div>
-            </div>
-
-            <div className="rounded-lg bg-slate-50 p-4 border border-slate-200">
-              <span className="font-bold text-slate-900 block">Mahuabagh Commercial</span>
-              <span className="text-[11px] text-slate-500">Catering hubs & agencies</span>
-              <div className="mt-2 text-base font-black text-indigo-950">Active</div>
-            </div>
-
-            <div className="rounded-lg bg-slate-50 p-4 border border-slate-200">
-              <span className="font-bold text-slate-900 block">Mishra Bazar & Chowk</span>
-              <span className="text-[11px] text-slate-500">Retail event decorators</span>
-              <div className="mt-2 text-base font-black text-indigo-950">Active</div>
-            </div>
-
-            <div className="rounded-lg bg-slate-50 p-4 border border-slate-200">
-              <span className="font-bold text-slate-900 block">Zamania & Rural Ghazipur</span>
-              <span className="text-[11px] text-slate-500">Seasonal wedding lawns</span>
-              <div className="mt-2 text-base font-black text-indigo-950">Growing</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
     </AdminShell>
   );
 }

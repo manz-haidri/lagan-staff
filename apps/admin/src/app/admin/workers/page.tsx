@@ -56,9 +56,9 @@ export default function AdminWorkersDirectoryPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/worker-verification"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100 shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F3DFCE] bg-[#FFF5EC] px-3 py-1.5 text-xs font-semibold text-[#1F1F1F] hover:bg-[#FFE9D6] shadow-xs"
           >
-            <UserCheck className="h-3.5 w-3.5 text-indigo-700" />
+            <UserCheck className="h-3.5 w-3.5 text-[#D4550C]" />
             <span>Post-Reg Review Queue</span>
           </Link>
         </div>
@@ -75,7 +75,7 @@ export default function AdminWorkersDirectoryPage() {
                 onClick={() => setStatusFilter(s)}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition ${
                   statusFilter === s
-                    ? 'bg-white text-indigo-950 shadow-xs'
+                    ? 'bg-white text-[#1F1F1F] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -88,7 +88,7 @@ export default function AdminWorkersDirectoryPage() {
           <select
             value={reviewFilter}
             onChange={(e) => setReviewFilter(e.target.value as AdminWorkerRecord['review_status'] | 'all')}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none"
+            className="rounded-lg border border-[#E2DAD0] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#F37021] focus:outline-none"
           >
             <option value="all">All Reviews</option>
             <option value="not_reviewed">Not Reviewed</option>
@@ -105,13 +105,13 @@ export default function AdminWorkersDirectoryPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by worker name, phone, locality..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-[#F37021] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Workers Table */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         {loading ? (
           <div className="p-12 text-center text-xs text-slate-500">Loading worker directory...</div>
         ) : filtered.length === 0 ? (
@@ -120,7 +120,7 @@ export default function AdminWorkersDirectoryPage() {
           </div>
         ) : (
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#FAF8F5] text-[#736D65] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-4 py-3">Worker Details</th>
                 <th className="px-4 py-3">Locality</th>
@@ -132,7 +132,7 @@ export default function AdminWorkersDirectoryPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filtered.map((w) => (
-                <tr key={w.id} className="hover:bg-slate-50/80 transition">
+                <tr key={w.id} className="hover:bg-[#FAF6F0] transition">
                   <td className="px-4 py-3.5">
                     <div className="font-semibold text-slate-900">{w.full_name}</div>
                     <div className="font-mono text-[11px] text-slate-500">{w.mobile_number}</div>
@@ -195,7 +195,7 @@ export default function AdminWorkersDirectoryPage() {
                   <td className="px-4 py-3.5 text-right">
                     <Link
                       href={`/admin/workers/${w.id}`}
-                      className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 transition"
+                      className="inline-flex items-center gap-1 rounded-md bg-[#F4F0EA] px-2.5 py-1 btn-tactile text-xs font-semibold text-slate-700 hover:bg-[#FFF3E8] hover:text-[#1F1F1F] transition"
                     >
                       <Eye className="h-3 w-3" />
                       <span>Inspect</span>

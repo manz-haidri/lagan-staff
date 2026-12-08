@@ -66,14 +66,21 @@ class _Step3PaymentState extends ConsumerState<Step3Payment> {
 
           // Payment Card with Indian Rupee formatting
           AppCard(
-            backgroundColor: AppColors.success.withValues(alpha: 0.05),
-            borderColor: AppColors.success.withValues(alpha: 0.3),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.primaryTint,
+                AppColors.limeGlow.withValues(alpha: 0.45),
+              ],
+            ),
+            borderColor: AppColors.primary.withValues(alpha: 0.3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   strings.wagePerWorkerLabel,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 13, color: AppColors.primaryDark, fontWeight: FontWeight.w700),
                 ),
                 AppSpacing.vSm,
                 Row(
@@ -87,7 +94,7 @@ class _Step3PaymentState extends ConsumerState<Step3Payment> {
                     AppSpacing.hSm,
                     Text(
                       formState.wageAmount.toStringAsFixed(0),
-                      style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
+                      style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: AppColors.primaryDark),
                     ),
                     AppSpacing.hSm,
                     Text(
@@ -101,7 +108,7 @@ class _Step3PaymentState extends ConsumerState<Step3Payment> {
                 // Quick Presets
                 Text(
                   isHindi ? 'सामान्य दरें (त्वरित चयन):' : 'Popular Rates (Quick Select):',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                 ),
                 AppSpacing.vXs,
                 Wrap(
@@ -111,7 +118,11 @@ class _Step3PaymentState extends ConsumerState<Step3Payment> {
                     final isSelected = formState.wageAmount == amount;
                     return ActionChip(
                       label: Text('₹${amount.toStringAsFixed(0)}'),
-                      backgroundColor: isSelected ? AppColors.success : Colors.white,
+                      backgroundColor: isSelected ? AppColors.primary : AppColors.surface,
+                      side: BorderSide(
+                        color: isSelected ? AppColors.primary : AppColors.border,
+                        width: isSelected ? 1.5 : 1.0,
+                      ),
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : AppColors.textPrimary,
                         fontWeight: FontWeight.w700,

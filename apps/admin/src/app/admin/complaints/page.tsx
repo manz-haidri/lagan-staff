@@ -101,7 +101,7 @@ export default function AdminComplaintsPage() {
                 onClick={() => setStatusFilter(s)}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition ${
                   statusFilter === s
-                    ? 'bg-white text-indigo-950 shadow-xs'
+                    ? 'bg-white text-[#1F1F1F] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -114,7 +114,7 @@ export default function AdminComplaintsPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none"
+            className="rounded-lg border border-[#E2DAD0] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 focus:border-[#F37021] focus:outline-none"
           >
             <option value="all">All Categories</option>
             <option value="worker_no_show">Worker No-Show</option>
@@ -134,16 +134,16 @@ export default function AdminComplaintsPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search complaint description or reporter..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-[#F37021] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Complaints Table */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#FAF8F5] text-[#736D65] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-4 py-3">Ticket ID & Date</th>
                 <th className="px-4 py-3">Category</th>
@@ -169,7 +169,7 @@ export default function AdminComplaintsPage() {
                 </tr>
               ) : (
                 complaints.map((cmp) => (
-                  <tr key={cmp.id} className="hover:bg-slate-50/80 transition">
+                  <tr key={cmp.id} className="hover:bg-[#FAF6F0] transition">
                     <td className="px-4 py-3.5 font-mono text-[11px] text-slate-500">
                       <div>{cmp.id.substring(0, 10)}...</div>
                       <div className="text-[10px] text-slate-400 mt-0.5">
@@ -201,7 +201,7 @@ export default function AdminComplaintsPage() {
                     <td className="px-4 py-3.5 text-right">
                       <Link
                         href={`/admin/complaints/${cmp.id}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 transition"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#F4F0EA] px-2.5 py-1 btn-tactile text-xs font-semibold text-slate-700 hover:bg-[#FFF3E8] hover:text-[#1F1F1F] transition"
                       >
                         <Eye className="h-3 w-3" />
                         <span>Inspect</span>

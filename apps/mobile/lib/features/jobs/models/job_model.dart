@@ -97,9 +97,24 @@ class JobModel {
 
   int get spotsRemaining => (workersNeeded - workersConfirmed).clamp(0, workersNeeded);
 
-  String get formattedWage => '₹${wageAmount.toStringAsFixed(0)} / शिफ्ट';
+  String get formattedWage => formattedWageFor(AppLanguage.english);
 
-  String get formattedShiftTime => '$startTime से $endTime${isOvernight ? ' (रात की शिफ्ट)' : ''}';
+  String formattedWageFor(AppLanguage language) => switch (language) {
+        AppLanguage.hindi => '₹${wageAmount.toStringAsFixed(0)} / शिफ्ट',
+        AppLanguage.hinglish => '₹${wageAmount.toStringAsFixed(0)} / Shift',
+        AppLanguage.english => '₹${wageAmount.toStringAsFixed(0)} / Shift',
+      };
+
+  String get formattedShiftTime => formattedShiftTimeFor(AppLanguage.english);
+
+  String formattedShiftTimeFor(AppLanguage language) => switch (language) {
+        AppLanguage.hindi =>
+          '$startTime से $endTime${isOvernight ? ' (रात की शिफ्ट)' : ''}',
+        AppLanguage.hinglish =>
+          '$startTime to $endTime${isOvernight ? ' (Overnight)' : ''}',
+        AppLanguage.english =>
+          '$startTime to $endTime${isOvernight ? ' (Overnight)' : ''}',
+      };
 
   bool get isPublished => status == JobStatus.published;
   bool get isPendingApproval => status == JobStatus.pendingAdminApproval;
@@ -177,10 +192,18 @@ class JobModel {
   }
 
   factory JobModel.fromJson(Map<String, dynamic> json) {
-    // Parse skills list
+    // Parse skills list (supports both RPC 'skills' array and PostgREST nested 'job_skills')
     List<SkillModel> parsedSkills = [];
-    if (json['skills'] is List) {
-      parsedSkills = (json['skills'] as List).map((s) {
+    final rawSkills = json['skills'] is List
+        ? json['skills'] as List
+        : (json['job_skills'] is List
+            ? (json['job_skills'] as List)
+                .map((row) => row is Map ? row['skills'] : null)
+                .where((s) => s != null)
+                .toList()
+            : const []);
+    if (rawSkills.isNotEmpty) {
+      parsedSkills = rawSkills.map((s) {
         if (s is Map<String, dynamic>) {
           return SkillModel(
             id: s['id']?.toString() ?? '',

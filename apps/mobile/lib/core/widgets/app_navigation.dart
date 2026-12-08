@@ -29,11 +29,18 @@ class AppBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(
+        border: const Border(
           top: BorderSide(color: AppColors.border, width: 1),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         child: SizedBox(
@@ -46,9 +53,16 @@ class AppBottomNavBar extends StatelessWidget {
 
               return InkWell(
                 onTap: () => onIndexChanged(index),
-                borderRadius: AppDimensions.roundedMedium,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                borderRadius: AppDimensions.roundedPill,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.primaryTint
+                        : Colors.transparent,
+                    borderRadius: AppDimensions.roundedPill,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -57,13 +71,13 @@ class AppBottomNavBar extends StatelessWidget {
                         color: isSelected ? AppColors.primary : AppColors.textMuted,
                         size: 22,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         item.label,
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                          color: isSelected ? AppColors.primaryDark : AppColors.textSecondary,
                         ),
                       ),
                     ],

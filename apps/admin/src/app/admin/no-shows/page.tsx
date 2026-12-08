@@ -63,7 +63,7 @@ export default function AdminNoShowsPage() {
 
         <Link
           href="/admin/bookings"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
         >
           <span>All Bookings Roster</span>
         </Link>
@@ -89,16 +89,16 @@ export default function AdminNoShowsPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by worker name, phone, or banquet..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-[#F37021] focus:outline-none"
           />
         </div>
       </div>
 
       {/* No-Shows Table */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#FAF8F5] text-[#736D65] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-4 py-3">Worker Information</th>
                 <th className="px-4 py-3">Shift & Business</th>
@@ -123,7 +123,7 @@ export default function AdminNoShowsPage() {
                 </tr>
               ) : (
                 filtered.map((ns) => (
-                  <tr key={ns.id} className="hover:bg-slate-50/80 transition">
+                  <tr key={ns.id} className="hover:bg-[#FAF6F0] transition">
                     <td className="px-4 py-3.5">
                       <div className="font-semibold text-slate-900 flex items-center gap-1">
                         <User className="h-3 w-3 text-slate-400" />
@@ -165,7 +165,7 @@ export default function AdminNoShowsPage() {
                     <td className="px-4 py-3.5 text-right">
                       <Link
                         href={`/admin/workers/${ns.worker_id}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-900 transition"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#F4F0EA] px-2.5 py-1 btn-tactile text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-900 transition"
                       >
                         <Eye className="h-3 w-3" />
                         <span>Audit Worker</span>

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/widgets/app_atmosphere.dart';
 import '../../../../core/widgets/app_cards.dart';
 import '../../../../core/widgets/app_loaders.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -11,6 +13,7 @@ import '../../../owner/presentation/owner_onboarding_notifier.dart';
 import '../../models/job_model.dart';
 import '../../models/job_status.dart';
 import '../../presentation/owner_jobs_notifier.dart';
+import '../../widgets/job_applicants_pill.dart';
 
 class OwnerJobsListScreen extends ConsumerStatefulWidget {
   const OwnerJobsListScreen({super.key});
@@ -65,16 +68,26 @@ class _OwnerJobsListScreenState extends ConsumerState<OwnerJobsListScreen> with 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(strings.myJobsScreenTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+        backgroundColor: AppColors.surface,
+        leading: context.canPop()
+            ? AppCircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: strings.back,
+                onPressed: () => context.pop(),
+              )
+            : null,
+        title: Text(strings.myJobsScreenTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: const [
           LanguageSelectorButton(),
+          SizedBox(width: 8),
         ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          labelColor: AppColors.primary,
+          labelColor: AppColors.primaryDark,
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
+          indicatorWeight: 3,
           labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
           tabs: tabs.map((t) => Tab(text: t.$2)).toList(),
         ),
@@ -85,63 +98,65 @@ class _OwnerJobsListScreenState extends ConsumerState<OwnerJobsListScreen> with 
         label: Text(strings.postJobButton, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
         onPressed: () => context.push('/jobs/create'),
       ),
-      body: bizAsync.when(
-        data: (biz) {
-          if (biz == null) {
-            return Center(child: Text(strings.language == AppLanguage.hindi ? 'व्यापार प्रोफाइल उपलब्ध नहीं है।' : 'Business profile not available.'));
-          }
+      body: AppAuraBackdrop(
+        child: bizAsync.when(
+          data: (biz) {
+            if (biz == null) {
+              return Center(child: Text(strings.language == AppLanguage.hindi ? 'व्यापार प्रोफाइल उपलब्ध नहीं है।' : 'Business profile not available.'));
+            }
 
-          return Column(
-            children: [
-              // Search Bar
-              Container(
-                color: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: strings.searchMyJobsHint,
-                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear_rounded, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          )
-                        : null,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                    filled: true,
-                    fillColor: AppColors.background,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.border),
+            return Column(
+              children: [
+                // Search Bar
+                Container(
+                  color: AppColors.surface,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: InputDecoration(
+                      hintText: strings.searchMyJobsHint,
+                      prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear_rounded, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                            )
+                          : null,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      filled: true,
+                      fillColor: AppColors.surfaceMuted,
+                      border: OutlineInputBorder(
+                        borderRadius: AppDimensions.roundedMedium,
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: AppDimensions.roundedMedium,
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
+                    onChanged: (val) {
+                      setState(() => _searchQuery = val.trim());
+                    },
                   ),
-                  onChanged: (val) {
-                    setState(() => _searchQuery = val.trim());
-                  },
                 ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: tabs.map((tab) {
-                    return _buildJobList(biz.id, tab.$1, strings);
-                  }).toList(),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: tabs.map((tab) {
+                      return _buildJobList(biz.id, tab.$1, strings);
+                    }).toList(),
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
-        loading: () => Center(child: AppLoader(message: strings.loadingHistory)),
-        error: (e, _) => Center(child: Text('${strings.errorPrefix}$e')),
+              ],
+            );
+          },
+          loading: () => Center(child: AppLoader(message: strings.loadingHistory)),
+          error: (e, _) => Center(child: Text(strings.operationFailed)),
+        ),
       ),
     );
   }
@@ -157,6 +172,7 @@ class _OwnerJobsListScreenState extends ConsumerState<OwnerJobsListScreen> with 
         ref.invalidate(ownerJobsListProvider(
           (businessId: businessId, status: status, searchQuery: _searchQuery.isEmpty ? null : _searchQuery),
         ));
+        ref.invalidate(applicantsProvider);
       },
       child: jobsAsync.when(
         data: (jobs) {
@@ -193,7 +209,7 @@ class _OwnerJobsListScreenState extends ConsumerState<OwnerJobsListScreen> with 
           );
         },
         loading: () => Center(child: AppLoader(message: strings.loadingHistory)),
-        error: (e, _) => Center(child: Text('${strings.errorPrefix}$e')),
+        error: (e, _) => Center(child: Text(strings.operationFailed)),
       ),
     );
   }
@@ -202,35 +218,54 @@ class _OwnerJobsListScreenState extends ConsumerState<OwnerJobsListScreen> with 
     final isHindi = strings.language == AppLanguage.hindi;
 
     return AppCard(
-      onTap: () => context.push('/jobs/detail/${job.id}'),
+      onTap: () async {
+        await context.push('/jobs/detail/${job.id}', extra: job);
+        ref.invalidate(applicantsProvider(job.id));
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                job.categoryName,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: AppDimensions.roundedPill,
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
+                ),
+                child: Text(
+                  strings.localizeBilingual(job.categoryName),
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
+                ),
               ),
               _buildStatusBadge(job, strings),
             ],
           ),
-          AppSpacing.vXs,
+          AppSpacing.vSm,
           Text(
             job.title,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
           ),
           AppSpacing.vXs,
-          Row(
-            children: [
-              const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.textMuted),
-              const SizedBox(width: 4),
-              Text(
-                '${job.shiftDate} • ${job.formattedShiftTime}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint.withValues(alpha: 0.65),
+              borderRadius: AppDimensions.roundedPill,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.calendar_today_rounded, size: 13, color: AppColors.primaryMid),
+                const SizedBox(width: 5),
+                Text(
+                  '${job.shiftDate} • ${job.formattedShiftTimeFor(strings.language)}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
+                ),
+              ],
+            ),
           ),
           AppSpacing.vXs,
           Row(
@@ -250,9 +285,17 @@ class _OwnerJobsListScreenState extends ConsumerState<OwnerJobsListScreen> with 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '₹${job.wageAmount.toStringAsFixed(0)} ${isHindi ? '/ शिफ्ट' : '/ Shift'}',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.success),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: AppDimensions.roundedPill,
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                ),
+                child: Text(
+                  '₹${job.wageAmount.toStringAsFixed(0)} ${isHindi ? '/ शिफ्ट' : '/ Shift'}',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primaryDark),
+                ),
               ),
               Row(
                 children: [
@@ -262,10 +305,18 @@ class _OwnerJobsListScreenState extends ConsumerState<OwnerJobsListScreen> with 
                     strings.workersNeeded(job.workersNeeded),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                   ),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppColors.primary),
                 ],
               ),
             ],
           ),
+          if (job.status == JobStatus.published ||
+              job.status == JobStatus.filled ||
+              job.status == JobStatus.inProgress) ...[
+            const SizedBox(height: 8),
+            JobApplicantsPill(jobId: job.id),
+          ],
         ],
       ),
     );

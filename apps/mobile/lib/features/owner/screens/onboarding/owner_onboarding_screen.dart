@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/utils/auth_helpers.dart';
+import '../../../../core/widgets/app_atmosphere.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../auth/presentation/auth_notifier.dart';
 import '../../presentation/owner_onboarding_notifier.dart';
@@ -84,10 +85,12 @@ class _OwnerOnboardingScreenState extends ConsumerState<OwnerOnboardingScreen> {
     if (success && mounted) {
       ref.invalidate(currentOwnerBusinessProvider);
       _showSuccessDialog(strings);
-    } else if (mounted && state.errorMessage != null) {
+    } else if (mounted) {
+      final error = ref.read(ownerOnboardingNotifierProvider).errorMessage;
+      if (error == null) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(state.errorMessage!),
+          content: Text(error),
           backgroundColor: AppColors.error,
         ),
       );
@@ -176,16 +179,16 @@ class _OwnerOnboardingScreenState extends ConsumerState<OwnerOnboardingScreen> {
         titleSpacing: 4,
         title: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(strings.onboardingStepProgress(state.currentStep + 1, 5, stepLabels[state.currentStep]),
+          child: Text(stepLabels[state.currentStep],
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
         ),
         leading: state.currentStep > 0
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back_rounded),
+            ? AppCircleIconButton(
+                icon: Icons.arrow_back_rounded,
                 onPressed: () => notifier.previousStep(),
               )
-            : IconButton(
-                icon: const Icon(Icons.close_rounded),
+            : AppCircleIconButton(
+                icon: Icons.close_rounded,
                 onPressed: () => context.go('/owner/home'),
               ),
         actions: [
@@ -222,8 +225,9 @@ class _OwnerOnboardingScreenState extends ConsumerState<OwnerOnboardingScreen> {
           ),
         ),
       ),
-      body: SafeArea(
-        child: Column(
+      body: AppAuraBackdrop(
+        child: SafeArea(
+          child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
@@ -263,7 +267,9 @@ class _OwnerOnboardingScreenState extends ConsumerState<OwnerOnboardingScreen> {
                       child: AppPrimaryButton(
                         label: strings.next,
                         icon: Icons.arrow_forward_rounded,
-                        onPressed: () => _handleNext(state, notifier, strings),
+                        onPressed: state.currentStep == 3 && !state.isStep4Valid
+                            ? null
+                            : () => _handleNext(state, notifier, strings),
                       ),
                     ),
                   ],
@@ -271,6 +277,7 @@ class _OwnerOnboardingScreenState extends ConsumerState<OwnerOnboardingScreen> {
               ),
           ],
         ),
+      ),
       ),
     );
   }

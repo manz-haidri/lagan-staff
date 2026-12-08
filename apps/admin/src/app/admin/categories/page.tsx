@@ -134,7 +134,7 @@ export default function AdminCategoriesPage() {
 
         <button
           onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-800"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#232323] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#343434]"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add New Category</span>
@@ -154,9 +154,9 @@ export default function AdminCategoriesPage() {
       )}
 
       {/* Categories Table */}
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-6 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-          <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="bg-[#FAF8F5] text-[#736D65] font-semibold uppercase tracking-wider text-[11px]">
             <tr>
               <th className="px-4 py-3 text-center">Order</th>
               <th className="px-4 py-3">Category Title & Description</th>
@@ -181,7 +181,7 @@ export default function AdminCategoriesPage() {
               </tr>
             ) : (
               categories.map((cat) => (
-                <tr key={cat.id} className="hover:bg-slate-50/80 transition">
+                <tr key={cat.id} className="hover:bg-[#FAF6F0] transition">
                   <td className="px-4 py-3.5 text-center font-bold text-slate-500">
                     #{cat.display_order}
                   </td>
@@ -221,7 +221,7 @@ export default function AdminCategoriesPage() {
                   <td className="px-4 py-3.5 text-right">
                     <button
                       onClick={() => openEditModal(cat)}
-                      className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 transition"
+                      className="inline-flex items-center gap-1 rounded-md bg-[#F4F0EA] px-2.5 py-1 btn-tactile text-xs font-semibold text-slate-700 hover:bg-[#FFF3E8] hover:text-[#1F1F1F] transition"
                     >
                       <Edit2 className="h-3 w-3" />
                       <span>Edit</span>
@@ -254,7 +254,7 @@ export default function AdminCategoriesPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. वेटर (Waiters)"
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs focus:border-[#F37021] focus:outline-none"
                 />
               </div>
 
@@ -266,7 +266,7 @@ export default function AdminCategoriesPage() {
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                   placeholder="e.g. waiters"
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs font-mono focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs font-mono focus:border-[#F37021] focus:outline-none"
                 />
               </div>
 
@@ -276,7 +276,7 @@ export default function AdminCategoriesPage() {
                   type="number"
                   value={formData.displayOrder}
                   onChange={(e) => setFormData({ ...formData, displayOrder: Number(e.target.value) })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs focus:border-[#F37021] focus:outline-none"
                 />
               </div>
 
@@ -287,7 +287,7 @@ export default function AdminCategoriesPage() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Brief role description..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs focus:border-[#F37021] focus:outline-none"
                 />
               </div>
 
@@ -303,7 +303,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="rounded-lg bg-indigo-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
+                  className="rounded-lg bg-[#232323] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#343434] disabled:opacity-50"
                 >
                   {editingCategory ? 'Save Changes' : 'Create Category'}
                 </button>

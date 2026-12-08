@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/widgets/app_atmosphere.dart';
 import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/app_loaders.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -47,26 +50,38 @@ class _WorkerWorkHistoryScreenState extends ConsumerState<WorkerWorkHistoryScree
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        leading: context.canPop()
+            ? AppCircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: strings.back,
+                onPressed: () => context.pop(),
+              )
+            : null,
         title: Text(
           strings.workHistoryScreenTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: const [
           LanguageSelectorButton(),
+          SizedBox(width: 8),
         ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          labelColor: AppColors.primary,
+          labelColor: AppColors.primaryDark,
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
+          indicatorWeight: 3,
           labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
           tabs: tabs.map((t) => Tab(text: t.$2)).toList(),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: tabs.map((t) => _buildHistoryList(t.$1, strings)).toList(),
+      body: AppAuraBackdrop(
+        child: TabBarView(
+          controller: _tabController,
+          children: tabs.map((t) => _buildHistoryList(t.$1, strings)).toList(),
+        ),
       ),
     );
   }
@@ -103,7 +118,7 @@ class _WorkerWorkHistoryScreenState extends ConsumerState<WorkerWorkHistoryScree
           );
         },
         loading: () => Center(child: AppLoader(message: strings.loadingHistory)),
-        error: (e, _) => Center(child: Text('${strings.errorPrefix}$e')),
+        error: (e, _) => Center(child: Text(strings.operationFailed)),
       ),
     );
   }
@@ -116,14 +131,22 @@ class _WorkerWorkHistoryScreenState extends ConsumerState<WorkerWorkHistoryScree
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                b.categoryName,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: AppDimensions.roundedPill,
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
+                ),
+                child: Text(
+                  b.categoryName,
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
+                ),
               ),
               _buildStatusBadge(b, strings),
             ],
           ),
-          AppSpacing.vXs,
+          AppSpacing.vSm,
           Text(
             b.jobTitle,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
@@ -131,22 +154,30 @@ class _WorkerWorkHistoryScreenState extends ConsumerState<WorkerWorkHistoryScree
           AppSpacing.vXs,
           Text(
             '${strings.hostLabel}${b.businessName}',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
           ),
           const Divider(height: 20),
 
           // Shift date & timing
-          Row(
-            children: [
-              const Icon(Icons.calendar_today_rounded, size: 14, color: AppColors.textMuted),
-              const SizedBox(width: 6),
-              Text(
-                '${b.shiftDate} • ${b.startTime}${strings.toTime}${b.endTime}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint.withValues(alpha: 0.65),
+              borderRadius: AppDimensions.roundedPill,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.calendar_today_rounded, size: 13, color: AppColors.primaryMid),
+                const SizedBox(width: 6),
+                Text(
+                  '${b.shiftDate} • ${b.startTime}${strings.toTime}${b.endTime}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
+                ),
+              ],
+            ),
           ),
-          AppSpacing.vXs,
+          AppSpacing.vSm,
 
           // Reporting Location
           Row(
@@ -162,20 +193,28 @@ class _WorkerWorkHistoryScreenState extends ConsumerState<WorkerWorkHistoryScree
               ),
             ],
           ),
-          AppSpacing.vXs,
+          AppSpacing.vSm,
 
           // Agreed Wage (Explicit Non-Payment Disclaimer)
-          Row(
-            children: [
-              const Icon(Icons.currency_rupee_rounded, size: 14, color: AppColors.success),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  strings.agreedWagePaidByHost(b.agreedWage.toInt()),
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint,
+              borderRadius: AppDimensions.roundedSmall,
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.currency_rupee_rounded, size: 15, color: AppColors.success),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    strings.agreedWagePaidByHost(b.agreedWage.toInt()),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

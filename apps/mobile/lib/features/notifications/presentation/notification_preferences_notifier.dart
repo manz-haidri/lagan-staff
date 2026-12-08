@@ -58,7 +58,7 @@ class NotificationPreferencesNotifier extends Notifier<NotificationPreferencesSt
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Failed to load preferences: $e',
+        errorMessage: 'Failed to load preferences.',
       );
     }
   }
@@ -92,7 +92,7 @@ class NotificationPreferencesNotifier extends Notifier<NotificationPreferencesSt
       state = state.copyWith(
         preferences: oldPrefs,
         isSaving: false,
-        errorMessage: 'Error saving preferences: $e',
+        errorMessage: 'Error saving preferences.',
       );
     }
   }

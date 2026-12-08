@@ -104,11 +104,11 @@ export default function AdminComplaintDetailPage({
   if (!complaint) {
     return (
       <AdminShell>
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <div className="rounded-xl border border-[#EAE5DC] bg-white p-8 text-center">
           <p className="text-sm font-semibold text-slate-700">Complaint record not found.</p>
           <Link
             href="/admin/complaints"
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4550C]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Complaints
           </Link>
@@ -142,7 +142,7 @@ export default function AdminComplaintDetailPage({
       )}
 
       {/* Ticket Header */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -187,7 +187,7 @@ export default function AdminComplaintDetailPage({
               <button
                 disabled={actionLoading}
                 onClick={() => setDecisionModal('dismiss')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 <XCircle className="h-3.5 w-3.5" />
                 <span>Dismiss</span>
@@ -217,9 +217,9 @@ export default function AdminComplaintDetailPage({
       </div>
 
       {/* Grievance Narrative */}
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
+      <div className="mt-6 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs space-y-3">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <FileText className="h-4 w-4 text-indigo-700" />
+          <FileText className="h-4 w-4 text-[#D4550C]" />
           Incident Statement
         </h2>
         <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 whitespace-pre-wrap">
@@ -235,9 +235,9 @@ export default function AdminComplaintDetailPage({
       </div>
 
       {/* Internal Admin Investigation Thread */}
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-6 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-indigo-700" />
+          <MessageSquare className="h-4 w-4 text-[#D4550C]" />
           Internal Admin Notes History
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
@@ -270,12 +270,12 @@ export default function AdminComplaintDetailPage({
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
             placeholder="Log call attempt, statement summary, or verification detail..."
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-indigo-600 focus:outline-none"
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#F37021] focus:outline-none"
           />
           <button
             type="submit"
             disabled={noteLoading || !newNote.trim()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#232323] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#343434] disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Add Note</span>
@@ -301,7 +301,7 @@ export default function AdminComplaintDetailPage({
               value={resolutionRemarks}
               onChange={(e) => setResolutionRemarks(e.target.value)}
               placeholder="e.g. Wage discrepancy rectified or complaint unsubstantiated..."
-              className="mt-3 w-full rounded-lg border border-slate-300 p-2.5 text-xs focus:border-indigo-600 focus:outline-none"
+              className="mt-3 w-full rounded-lg border border-slate-300 p-2.5 text-xs focus:border-[#F37021] focus:outline-none"
             />
 
             <div className="mt-4 flex justify-end gap-2">

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/utils/auth_helpers.dart';
+import '../../../core/widgets/app_atmosphere.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/app_loaders.dart';
@@ -31,10 +33,14 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.limeGlow.withValues(alpha: 0.42),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         title: Text(strings.businessProfileTitle),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
+          AppCircleIconButton(
+            icon: Icons.edit_outlined,
             tooltip: strings.editBusinessProfile,
             onPressed: () async {
               await context.push('/owner/onboarding');
@@ -44,31 +50,33 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
           const LanguageSelectorButton(),
           const SizedBox(width: 8),
         ],
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+        leading: AppCircleIconButton(
+          icon: Icons.arrow_back,
           onPressed: () => context.pop(),
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: AppSpacing.pagePadding,
-          child: businessAsync.when(
-            data: (biz) => _buildProfileContent(
-              context,
-              ref,
-              biz,
-              strings,
-              ownerName: ownerName,
-              ownerPhone: ownerPhone,
-            ),
-            loading: () => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(40),
-                child: AppLoader(message: strings.loading),
+      body: AppAuraBackdrop(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: AppSpacing.pagePadding,
+            child: businessAsync.when(
+              data: (biz) => _buildProfileContent(
+                context,
+                ref,
+                biz,
+                strings,
+                ownerName: ownerName,
+                ownerPhone: ownerPhone,
               ),
-            ),
-            error: (e, _) => Center(
-              child: Text('Error: $e'),
+              loading: () => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(40),
+                  child: AppLoader(message: strings.loading),
+                ),
+              ),
+              error: (e, _) => Center(
+                child: const Text('Could not load the data. Please try again.'),
+              ),
             ),
           ),
         ),
@@ -113,13 +121,42 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
       children: [
         // Top Avatar & Title
         Center(
-          child: CircleAvatar(
-            radius: 44,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-            child: const Icon(
-              Icons.storefront_rounded,
-              size: 48,
-              color: AppColors.primary,
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.primaryLight,
+                  AppColors.primary,
+                  AppColors.primaryDark,
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.28),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+              ),
+              child: const CircleAvatar(
+                radius: 42,
+                backgroundColor: AppColors.primaryTint,
+                child: Icon(
+                  Icons.storefront_rounded,
+                  size: 46,
+                  color: AppColors.primaryDark,
+                ),
+              ),
             ),
           ),
         ),
@@ -135,7 +172,7 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
         ),
         AppSpacing.vXs,
         Text(
-          biz.categoryType.displayName,
+          biz.categoryType.displayNameFor(strings.language),
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 13,
@@ -155,7 +192,14 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
         if (biz.verificationStatus.isRejected) ...[
           AppCard(
             borderColor: AppColors.error,
-            backgroundColor: AppColors.error.withValues(alpha: 0.05),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white,
+                AppColors.error.withValues(alpha: 0.08),
+              ],
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -258,16 +302,39 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
                 AppSpacing.vSm,
                 ...biz.documents.map((d) {
                   final doc = BusinessDocumentModel.fromJson(d as Map<String, dynamic>);
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint.withValues(alpha: 0.6),
+                      borderRadius: AppDimensions.roundedMedium,
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.22),
+                      ),
+                    ),
                     child: Row(
                       children: [
-                        const Icon(Icons.attach_file_rounded, size: 18, color: AppColors.primary),
-                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.attach_file_rounded,
+                            size: 16,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             '${doc.typeDisplayName} (${doc.fileSizeFormatted})',
-                            style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                       ],
@@ -311,10 +378,10 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
     final label = biz.verificationStatus.displayNameFor(strings.language);
     switch (biz.verificationStatus) {
       case BusinessVerificationStatus.verified:
-        return AppBadge.success(label: label);
+        return AppBadge.success(label: label, solid: true);
       case BusinessVerificationStatus.rejected:
       case BusinessVerificationStatus.suspended:
-        return AppBadge.error(label: label);
+        return AppBadge.error(label: label, solid: true);
       case BusinessVerificationStatus.underReview:
         return AppBadge.neutral(label: label);
       case BusinessVerificationStatus.pending:
@@ -327,7 +394,14 @@ class OwnerProfilePlaceholderScreen extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: AppColors.primary),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: AppColors.primaryDark),
+        ),
         AppSpacing.hMd,
         Expanded(
           child: Column(

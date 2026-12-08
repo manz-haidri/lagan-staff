@@ -46,3 +46,17 @@ apps/mobile/ios/Podfile.lock
 .env.production.local
 *.env
 !*.env.example
+
+# Cloudflare / OpenNext
+.wrangler/
+.open-next/
+.dev.vars*
+!.dev.vars.example
+
+.env.*
+!.env.example
+!.env.*.example
+!apps/mobile/pubspec.lock
+
+# Supabase CLI temp
+supabase/.temp/

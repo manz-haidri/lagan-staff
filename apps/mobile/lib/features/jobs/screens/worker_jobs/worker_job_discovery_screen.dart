@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/widgets/app_atmosphere.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_cards.dart';
 import '../../../../core/widgets/app_loaders.dart';
@@ -39,7 +41,15 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(strings.availableJobsScreenTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+        backgroundColor: AppColors.surface,
+        leading: context.canPop()
+            ? AppCircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: strings.back,
+                onPressed: () => context.pop(),
+              )
+            : null,
+        title: Text(strings.availableJobsScreenTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           const LanguageSelectorButton(),
           Stack(
@@ -70,185 +80,207 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                 ),
             ],
           ),
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+          AppCircleIconButton(
+            icon: Icons.refresh_rounded,
             tooltip: strings.refresh,
             onPressed: () => workerNotifier.loadJobs(refresh: true),
           ),
+          const SizedBox(width: 4),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Search Input Bar
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: strings.searchJobsHint,
-                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, size: 18),
-                          onPressed: () {
-                            _searchController.clear();
-                            workerNotifier.updateSearchQuery(null);
-                          },
-                        )
-                      : null,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                  filled: true,
-                  fillColor: AppColors.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.border),
+      body: AppAuraBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Search Input Bar
+              Container(
+                color: AppColors.surface,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: strings.searchJobsHint,
+                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              workerNotifier.updateSearchQuery(null);
+                            },
+                          )
+                        : null,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                    filled: true,
+                    fillColor: AppColors.surfaceMuted,
+                    border: OutlineInputBorder(
+                      borderRadius: AppDimensions.roundedMedium,
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: AppDimensions.roundedMedium,
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
+                  onChanged: (val) {
+                    setState(() {});
+                    workerNotifier.updateSearchQuery(val.trim());
+                  },
                 ),
-                onChanged: (val) {
-                  setState(() {});
-                  workerNotifier.updateSearchQuery(val.trim());
-                },
               ),
-            ),
 
-            // Filter Chips Bar (Quick Category Filter)
-            Container(
-              height: 50,
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              color: Colors.white,
-              child: categoriesAsync.when(
-                data: (cats) {
-                  return ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          label: Text(strings.allCategories),
-                          selected: workerState.filter.categoryId == null,
-                          selectedColor: AppColors.primary.withValues(alpha: 0.15),
-                          labelStyle: TextStyle(
-                            color: workerState.filter.categoryId == null ? AppColors.primary : AppColors.textPrimary,
-                            fontWeight: workerState.filter.categoryId == null ? FontWeight.w700 : FontWeight.w500,
-                            fontSize: 12,
-                          ),
-                          onSelected: (_) => workerNotifier.updateCategory(null),
-                        ),
-                      ),
-                      ...cats.map((cat) {
-                        final isSelected = workerState.filter.categoryId == cat.id;
-                        return Padding(
+              // Filter Chips Bar (Quick Category Filter)
+              Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  border: Border(bottom: BorderSide(color: AppColors.border)),
+                ),
+                child: categoriesAsync.when(
+                  data: (cats) {
+                    final allSelected = workerState.filter.categoryId == null;
+                    return ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: FilterChip(
-                            label: Text(cat.name),
-                            selected: isSelected,
-                            selectedColor: AppColors.primary.withValues(alpha: 0.15),
+                            label: Text(strings.allCategories),
+                            selected: allSelected,
+                            backgroundColor: AppColors.surfaceMuted,
+                            selectedColor: AppColors.primaryTint,
+                            checkmarkColor: AppColors.primaryDark,
+                            side: BorderSide(
+                              color: allSelected ? AppColors.primary : AppColors.border,
+                              width: allSelected ? 1.4 : 1.0,
+                            ),
                             labelStyle: TextStyle(
-                              color: isSelected ? AppColors.primary : AppColors.textPrimary,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              color: allSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                              fontWeight: allSelected ? FontWeight.w700 : FontWeight.w500,
                               fontSize: 12,
                             ),
-                            onSelected: (_) => workerNotifier.updateCategory(isSelected ? null : cat.id),
+                            onSelected: (_) => workerNotifier.updateCategory(null),
                           ),
-                        );
-                      }),
-                    ],
-                  );
-                },
-                loading: () => const SizedBox.shrink(),
-                error: (_, _) => const SizedBox.shrink(),
+                        ),
+                        ...cats.map((cat) {
+                          final isSelected = workerState.filter.categoryId == cat.id;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text(cat.name),
+                              selected: isSelected,
+                              backgroundColor: AppColors.surfaceMuted,
+                              selectedColor: AppColors.primaryTint,
+                              checkmarkColor: AppColors.primaryDark,
+                              side: BorderSide(
+                                color: isSelected ? AppColors.primary : AppColors.border,
+                                width: isSelected ? 1.4 : 1.0,
+                              ),
+                              labelStyle: TextStyle(
+                                color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                fontSize: 12,
+                              ),
+                              onSelected: (_) => workerNotifier.updateCategory(isSelected ? null : cat.id),
+                            ),
+                          );
+                        }),
+                      ],
+                    );
+                  },
+                  loading: () => const SizedBox.shrink(),
+                  error: (_, _) => const SizedBox.shrink(),
+                ),
               ),
-            ),
 
-            // Active Filter Strip
-            if (workerState.filter.hasActiveFilters) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: AppColors.primary.withValues(alpha: 0.05),
-                child: Row(
-                  children: [
-                    const Icon(Icons.filter_alt_rounded, size: 16, color: AppColors.primary),
-                    const SizedBox(width: 6),
-                    Text(
-                      strings.filtersActive(workerState.filter.activeFiltersCount),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(50, 24),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              // Active Filter Strip
+              if (workerState.filter.hasActiveFilters) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryTint,
+                    border: Border(bottom: BorderSide(color: AppColors.border)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.filter_alt_rounded, size: 16, color: AppColors.primaryDark),
+                      const SizedBox(width: 6),
+                      Text(
+                        strings.filtersActive(workerState.filter.activeFiltersCount),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
                       ),
-                      onPressed: () {
-                        _searchController.clear();
-                        workerNotifier.clearFilters();
-                      },
-                      child: Text(strings.clearAll, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                    ),
-                  ],
+                      const Spacer(),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(50, 24),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () {
+                          _searchController.clear();
+                          workerNotifier.clearFilters();
+                        },
+                        child: Text(strings.clearAll, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              // Main Feed
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () => workerNotifier.loadJobs(refresh: true),
+                  child: workerState.isLoading && workerState.jobs.isEmpty
+                      ? Center(child: AppLoader(message: strings.searchingJobs))
+                      : workerState.jobs.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: AppSpacing.pagePadding,
+                                child: EmptyStateWidget(
+                                  icon: Icons.event_busy_rounded,
+                                  title: strings.noJobsFoundTitle,
+                                  description: strings.noJobsFoundDesc,
+                                  actionLabel: workerState.filter.hasActiveFilters ? strings.clearAll : null,
+                                  onAction: workerState.filter.hasActiveFilters
+                                      ? () {
+                                          _searchController.clear();
+                                          workerNotifier.clearFilters();
+                                        }
+                                      : null,
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
+                              padding: AppSpacing.pagePadding,
+                              itemCount: workerState.jobs.length + (workerState.hasMore ? 1 : 0),
+                              separatorBuilder: (_, _) => AppSpacing.vMd,
+                              itemBuilder: (context, index) {
+                                if (index == workerState.jobs.length) {
+                                  return Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 16),
+                                      child: AppSecondaryButton(
+                                        label: strings.language == AppLanguage.hindi ? 'और कार्य लोड करें' : 'Load More Jobs',
+                                        icon: Icons.expand_more_rounded,
+                                        onPressed: () => workerNotifier.loadJobs(),
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                final job = workerState.jobs[index];
+                                return _buildWorkerJobCard(context, job, strings);
+                              },
+                            ),
                 ),
               ),
             ],
-
-            // Main Feed
-            Expanded(
-              child: RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () => workerNotifier.loadJobs(refresh: true),
-                child: workerState.isLoading && workerState.jobs.isEmpty
-                    ? Center(child: AppLoader(message: strings.searchingJobs))
-                    : workerState.jobs.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: AppSpacing.pagePadding,
-                              child: EmptyStateWidget(
-                                icon: Icons.event_busy_rounded,
-                                title: strings.noJobsFoundTitle,
-                                description: strings.noJobsFoundDesc,
-                                actionLabel: workerState.filter.hasActiveFilters ? strings.clearAll : null,
-                                onAction: workerState.filter.hasActiveFilters
-                                    ? () {
-                                        _searchController.clear();
-                                        workerNotifier.clearFilters();
-                                      }
-                                    : null,
-                              ),
-                            ),
-                          )
-                        : ListView.separated(
-                            padding: AppSpacing.pagePadding,
-                            itemCount: workerState.jobs.length + (workerState.hasMore ? 1 : 0),
-                            separatorBuilder: (_, _) => AppSpacing.vMd,
-                            itemBuilder: (context, index) {
-                              if (index == workerState.jobs.length) {
-                                return Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
-                                    child: AppSecondaryButton(
-                                      label: strings.language == AppLanguage.hindi ? 'और कार्य लोड करें' : 'Load More Jobs',
-                                      icon: Icons.expand_more_rounded,
-                                      onPressed: () => workerNotifier.loadJobs(),
-                                    ),
-                                  ),
-                                );
-                              }
-
-                              final job = workerState.jobs[index];
-                              return _buildWorkerJobCard(context, job, strings);
-                            },
-                          ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -258,7 +290,7 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
     final isHindi = strings.language == AppLanguage.hindi;
 
     return AppCard(
-      onTap: () => context.push('/worker/jobs/${job.id}'),
+      onTap: () => context.push('/worker/jobs/${job.id}', extra: job),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -266,26 +298,36 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
-                  job.businessName ?? (isHindi ? 'सत्यापित आयोजक' : 'Verified Host'),
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-                  overflow: TextOverflow.ellipsis,
+                child: Row(
+                  children: [
+                    const Icon(Icons.verified_rounded, size: 14, color: AppColors.primary),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        job.businessName ?? (isHindi ? 'सत्यापित आयोजक' : 'Verified Host'),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.success.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
+                  color: AppColors.primaryTint,
+                  borderRadius: AppDimensions.roundedPill,
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   '₹${job.wageAmount.toStringAsFixed(0)} ${isHindi ? '/ शिफ्ट' : '/ Shift'}',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.success),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.primaryDark),
                 ),
               ),
             ],
           ),
-          AppSpacing.vXs,
+          AppSpacing.vSm,
           Text(
             job.title,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
@@ -293,17 +335,25 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
           AppSpacing.vSm,
 
           // Timing & Date
-          Row(
-            children: [
-              const Icon(Icons.calendar_month_rounded, size: 14, color: AppColors.primary),
-              const SizedBox(width: 4),
-              Text(
-                '${job.shiftDate} • ${job.formattedShiftTime}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint.withValues(alpha: 0.65),
+              borderRadius: AppDimensions.roundedPill,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.calendar_month_rounded, size: 13, color: AppColors.primaryMid),
+                const SizedBox(width: 5),
+                Text(
+                  '${job.shiftDate} • ${job.formattedShiftTimeFor(strings.language)}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
+                ),
+              ],
+            ),
           ),
-          AppSpacing.vXs,
+          AppSpacing.vSm,
 
           // Location
           Row(
@@ -328,15 +378,15 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
               runSpacing: 4,
               children: job.skills.take(3).map((s) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(4),
+                    color: AppColors.surfaceMuted,
+                    borderRadius: AppDimensions.roundedPill,
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Text(
                     s.name,
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                   ),
                 );
               }).toList(),
@@ -354,15 +404,15 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                 children: [
                   if (job.foodProvided) ...[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppColors.info.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(4),
+                        color: AppColors.accentBlueLight,
+                        borderRadius: AppDimensions.roundedPill,
                       ),
                       child: Row(
                         children: [
                           const Icon(Icons.restaurant_rounded, size: 12, color: AppColors.info),
-                          const SizedBox(width: 2),
+                          const SizedBox(width: 3),
                           Text(
                             isHindi ? 'भोजन' : 'Food',
                             style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.info),
@@ -374,18 +424,18 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                   ],
                   if (job.transportProvided) ...[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(4),
+                        color: AppColors.primaryTint,
+                        borderRadius: AppDimensions.roundedPill,
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.directions_bus_rounded, size: 12, color: AppColors.primary),
-                          const SizedBox(width: 2),
+                          const Icon(Icons.directions_bus_rounded, size: 12, color: AppColors.primaryMid),
+                          const SizedBox(width: 3),
                           Text(
                             isHindi ? 'वाहन' : 'Transport',
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary),
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primaryMid),
                           ),
                         ],
                       ),
@@ -396,10 +446,11 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(4),
+                      color: AppColors.primaryTint,
+                      borderRadius: AppDimensions.roundedPill,
+                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
                     ),
                     child: Text(
                       job.availabilityStatusLabelFor(strings.language),
@@ -407,7 +458,7 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppColors.textMuted),
+                  const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppColors.primary),
                 ],
               ),
             ],
@@ -425,7 +476,7 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -513,9 +564,11 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         return ChoiceChip(
                           label: Text(c.$2),
                           selected: isSelected,
-                          selectedColor: AppColors.primary.withValues(alpha: 0.15),
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: isSelected ? AppColors.primary : AppColors.border),
                           labelStyle: TextStyle(
-                            color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                            color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             fontSize: 12,
                           ),
@@ -543,9 +596,12 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         return ChoiceChip(
                           label: Text(loc),
                           selected: isSelected,
-                          selectedColor: AppColors.primary.withValues(alpha: 0.15),
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: isSelected ? AppColors.primary : AppColors.border),
                           labelStyle: TextStyle(
-                            color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                            color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             fontSize: 12,
                           ),
                           onSelected: (selected) {
@@ -569,6 +625,14 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         ChoiceChip(
                           label: Text(isHindi ? 'सभी तिथियां' : 'All Dates'),
                           selected: selectedDatePreset == 'all',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: selectedDatePreset == 'all' ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: selectedDatePreset == 'all' ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: selectedDatePreset == 'all' ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (s) {
                             setModalState(() {
                               selectedDatePreset = 'all';
@@ -582,6 +646,14 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         ChoiceChip(
                           label: Text(isHindi ? 'आज' : 'Today'),
                           selected: selectedDatePreset == 'today',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: selectedDatePreset == 'today' ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: selectedDatePreset == 'today' ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: selectedDatePreset == 'today' ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (s) {
                             setModalState(() {
                               selectedDatePreset = 'today';
@@ -596,6 +668,14 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         ChoiceChip(
                           label: Text(isHindi ? 'कल' : 'Tomorrow'),
                           selected: selectedDatePreset == 'tomorrow',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: selectedDatePreset == 'tomorrow' ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: selectedDatePreset == 'tomorrow' ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: selectedDatePreset == 'tomorrow' ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (s) {
                             setModalState(() {
                               selectedDatePreset = 'tomorrow';
@@ -610,6 +690,14 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         ChoiceChip(
                           label: Text(isHindi ? 'इस सप्ताह' : 'This Week'),
                           selected: selectedDatePreset == 'week',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: selectedDatePreset == 'week' ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: selectedDatePreset == 'week' ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: selectedDatePreset == 'week' ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (s) {
                             setModalState(() {
                               selectedDatePreset = 'week';
@@ -636,21 +724,53 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         ChoiceChip(
                           label: Text(isHindi ? 'सभी' : 'All'),
                           selected: selectedShiftType == null || selectedShiftType == 'all',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: (selectedShiftType == null || selectedShiftType == 'all') ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: (selectedShiftType == null || selectedShiftType == 'all') ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: (selectedShiftType == null || selectedShiftType == 'all') ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (_) => setModalState(() => selectedShiftType = null),
                         ),
                         ChoiceChip(
                           label: Text(isHindi ? 'सुबह (5-12)' : 'Morning (5-12)'),
                           selected: selectedShiftType == 'morning',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: selectedShiftType == 'morning' ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: selectedShiftType == 'morning' ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: selectedShiftType == 'morning' ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (s) => setModalState(() => selectedShiftType = s ? 'morning' : null),
                         ),
                         ChoiceChip(
                           label: Text(isHindi ? 'दोपहर/शाम (12-18)' : 'Evening (12-18)'),
                           selected: selectedShiftType == 'evening',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: selectedShiftType == 'evening' ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: selectedShiftType == 'evening' ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: selectedShiftType == 'evening' ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (s) => setModalState(() => selectedShiftType = s ? 'evening' : null),
                         ),
                         ChoiceChip(
                           label: Text(isHindi ? 'रात (18+)' : 'Night (18+)'),
                           selected: selectedShiftType == 'night',
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          side: BorderSide(color: selectedShiftType == 'night' ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: selectedShiftType == 'night' ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: selectedShiftType == 'night' ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (s) => setModalState(() => selectedShiftType = s ? 'night' : null),
                         ),
                       ],
@@ -694,6 +814,15 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         FilterChip(
                           label: Text(isHindi ? 'भोजन सहित' : 'Food Provided'),
                           selected: food == true,
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          checkmarkColor: AppColors.primaryDark,
+                          side: BorderSide(color: food == true ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: food == true ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: food == true ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (val) {
                             setModalState(() => food = val ? true : null);
                           },
@@ -702,6 +831,15 @@ class _WorkerJobDiscoveryScreenState extends ConsumerState<WorkerJobDiscoveryScr
                         FilterChip(
                           label: Text(isHindi ? 'वाहन सुविधा' : 'Transport Provided'),
                           selected: transport == true,
+                          backgroundColor: AppColors.surfaceMuted,
+                          selectedColor: AppColors.primaryTint,
+                          checkmarkColor: AppColors.primaryDark,
+                          side: BorderSide(color: transport == true ? AppColors.primary : AppColors.border),
+                          labelStyle: TextStyle(
+                            color: transport == true ? AppColors.primaryDark : AppColors.textPrimary,
+                            fontWeight: transport == true ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12,
+                          ),
                           onSelected: (val) {
                             setModalState(() => transport = val ? true : null);
                           },

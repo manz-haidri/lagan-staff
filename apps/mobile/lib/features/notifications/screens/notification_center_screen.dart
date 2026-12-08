@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/widgets/app_atmosphere.dart';
+import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../models/notification_item_model.dart';
 import '../../auth/presentation/auth_notifier.dart';
@@ -95,7 +98,7 @@ class _NotificationCenterScreenState
       case NotificationEventType.applicationApproved:
         return AppColors.success;
       case NotificationEventType.shiftReminder:
-        return const Color(0xFFD97706);
+        return AppColors.warning;
       case NotificationEventType.jobCancelled:
       case NotificationEventType.applicationRejected:
         return AppColors.error;
@@ -125,18 +128,26 @@ class _NotificationCenterScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        leading: context.canPop()
+            ? AppCircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: strings.back,
+                onPressed: () => context.pop(),
+              )
+            : null,
         title: Text(
           strings.notificationCenterTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.surface,
+        elevation: 0,
         foregroundColor: AppColors.textPrimary,
         actions: [
           const LanguageSelectorButton(),
-          IconButton(
+          AppCircleIconButton(
             tooltip: strings.markAllAsReadTooltip,
-            icon: const Icon(Icons.done_all, color: AppColors.primary),
+            icon: Icons.done_all,
+            iconColor: state.unreadCount > 0 ? AppColors.primary : AppColors.textMuted,
             onPressed: state.unreadCount > 0
                 ? () {
                     ref
@@ -151,20 +162,23 @@ class _NotificationCenterScreenState
                   }
                 : null,
           ),
-          IconButton(
+          AppCircleIconButton(
             tooltip: strings.notificationSettingsTooltip,
-            icon: const Icon(Icons.settings_outlined, color: AppColors.textSecondary),
+            icon: Icons.settings_outlined,
+            iconColor: AppColors.textSecondary,
             onPressed: () {
               context.push('/settings/notifications');
             },
           ),
+          const SizedBox(width: 4),
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.primary,
+          labelColor: AppColors.primaryDark,
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
           indicatorWeight: 3,
+          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
           tabs: [
             Tab(text: strings.tabAll),
             Tab(
@@ -176,10 +190,10 @@ class _NotificationCenterScreenState
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                          horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: AppDimensions.roundedPill,
                       ),
                       child: Text(
                         '${state.unreadCount}',
@@ -197,57 +211,59 @@ class _NotificationCenterScreenState
           ],
         ),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => ref
-            .read(notificationCenterProvider.notifier)
-            .loadNotifications(),
-        color: AppColors.primary,
-        child: state.isLoading && state.notifications.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : state.notifications.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      SizedBox(height: MediaQuery.of(context).size.height * 0.2),
-                      EmptyStateWidget(
-                        icon: Icons.notifications_off_outlined,
-                        title: strings.noNotificationsTitle,
-                        description: strings.noNotificationsDesc,
-                      ),
-                    ],
-                  )
-                : ListView.separated(
-                    itemCount: state.notifications.length,
-                    separatorBuilder: (context, index) => const Divider(
-                      height: 1,
-                      indent: 68,
-                      endIndent: 16,
-                      color: Color(0xFFF1F5F9),
-                    ),
-                    itemBuilder: (context, index) {
-                      final item = state.notifications[index];
-                      return InkWell(
-                        onTap: () => _handleNotificationTap(item),
-                        child: Container(
-                          color: item.isRead
-                              ? Colors.transparent
-                              : AppColors.primary.withValues(alpha: 0.04),
+      body: AppAuraBackdrop(
+        child: RefreshIndicator(
+          onRefresh: () => ref
+              .read(notificationCenterProvider.notifier)
+              .loadNotifications(),
+          color: AppColors.primary,
+          child: state.isLoading && state.notifications.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : state.notifications.isEmpty
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                        EmptyStateWidget(
+                          icon: Icons.notifications_off_outlined,
+                          title: strings.noNotificationsTitle,
+                          description: strings.noNotificationsDesc,
+                        ),
+                      ],
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: state.notifications.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final item = state.notifications[index];
+                        final iconColor = _getIconColor(item.eventType);
+                        return AppCard(
+                          onTap: () => _handleNotificationTap(item),
+                          backgroundColor: item.isRead
+                              ? AppColors.surface
+                              : AppColors.primaryTint.withValues(alpha: 0.5),
+                          borderColor: item.isRead
+                              ? AppColors.border
+                              : AppColors.primary.withValues(alpha: 0.35),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 14),
+                              horizontal: 14, vertical: 14),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
-                                width: 40,
-                                height: 40,
+                                width: 42,
+                                height: 42,
                                 decoration: BoxDecoration(
-                                  color: _getIconColor(item.eventType)
-                                      .withValues(alpha: 0.12),
+                                  color: iconColor.withValues(alpha: 0.14),
                                   shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: iconColor.withValues(alpha: 0.25),
+                                  ),
                                 ),
                                 child: Icon(
                                   _getEventIcon(item.eventType),
-                                  color: _getIconColor(item.eventType),
+                                  color: iconColor,
                                   size: 20,
                                 ),
                               ),
@@ -264,26 +280,39 @@ class _NotificationCenterScreenState
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: item.isRead
-                                                  ? FontWeight.w500
-                                                  : FontWeight.bold,
+                                                  ? FontWeight.w600
+                                                  : FontWeight.w800,
                                               color: AppColors.textPrimary,
                                             ),
                                           ),
                                         ),
-                                        Text(
-                                          _formatRelativeTime(item.createdAt, strings),
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            color: AppColors.textMuted,
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 7, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: item.isRead
+                                                ? AppColors.surfaceMuted
+                                                : AppColors.surface,
+                                            borderRadius: AppDimensions.roundedPill,
+                                          ),
+                                          child: Text(
+                                            _formatRelativeTime(item.createdAt, strings),
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.textMuted,
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 4),
+                                    const SizedBox(height: 5),
                                     Text(
                                       item.body,
                                       style: TextStyle(
                                         fontSize: 13,
+                                        height: 1.35,
                                         color: item.isRead
                                             ? AppColors.textSecondary
                                             : AppColors.textPrimary,
@@ -292,24 +321,33 @@ class _NotificationCenterScreenState
                                   ],
                                 ),
                               ),
-                              if (!item.isRead) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  margin: const EdgeInsets.only(top: 6),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
-                                    shape: BoxShape.circle,
+                              const SizedBox(width: 6),
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (!item.isRead)
+                                    Container(
+                                      width: 9,
+                                      height: 9,
+                                      margin: const EdgeInsets.only(top: 4, bottom: 6),
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: AppColors.textMuted,
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ],
                           ),
-                        ),
-                      );
-                    },
-                  ),
+                        );
+                      },
+                    ),
+        ),
       ),
     );
   }

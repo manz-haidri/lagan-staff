@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 class AppDimensions {
   // Component Heights
   static const double buttonHeight = 52.0;
-  static const double buttonHeightSmall = 40.0;
+  static const double buttonHeightSmall = 42.0;
   static const double inputFieldHeight = 54.0;
   static const double topAppBarHeight = 56.0;
-  static const double bottomNavBarHeight = 64.0;
+  static const double bottomNavBarHeight = 66.0;
 
-  // Border Radii
-  static const double radiusSmall = 8.0;
-  static const double radiusMedium = 12.0;
-  static const double radiusLarge = 16.0;
+  // Border Radii (Soft, tactile, modern rounded geometry)
+  static const double radiusSmall = 10.0;
+  static const double radiusMedium = 16.0;
+  static const double radiusLarge = 22.0;
   static const double radiusPill = 999.0;
 
   static const BorderRadius roundedSmall = BorderRadius.all(Radius.circular(radiusSmall));

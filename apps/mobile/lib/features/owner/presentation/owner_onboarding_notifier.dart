@@ -65,7 +65,7 @@ class OwnerOnboardingState {
   bool get isStep3Valid =>
       locality.trim().length >= 2 &&
       RegExp(r'^[1-9][0-9]{5}$').hasMatch(pincode.trim());
-  bool get isStep4Valid => true; // Documents are optional for MVP
+  bool get isStep4Valid => uploadedDocuments.isNotEmpty;
 
   OwnerOnboardingState copyWith({
     int? currentStep,
@@ -249,7 +249,7 @@ class OwnerOnboardingNotifier extends Notifier<OwnerOnboardingState> {
       debugPrint('[OwnerOnboardingNotifier] saveDraft error: $e');
       state = state.copyWith(
         isSavingDraft: false,
-        errorMessage: 'प्रारूप सहेजने में विफल (Save draft failed): $e',
+        errorMessage: 'प्रारूप सहेजने में विफल (Save draft failed):.',
       );
     }
     state = state.copyWith(isSavingDraft: false);
@@ -285,7 +285,7 @@ class OwnerOnboardingNotifier extends Notifier<OwnerOnboardingState> {
       state = state.copyWith(uploadedDocuments: updated, clearError: true);
       return true;
     } catch (e) {
-      state = state.copyWith(errorMessage: 'दस्तावेज़ अपलोड में त्रुटि: $e');
+      state = state.copyWith(errorMessage: 'दस्तावेज़ अपलोड में त्रुटि:.');
       return false;
     }
   }
@@ -297,7 +297,7 @@ class OwnerOnboardingNotifier extends Notifier<OwnerOnboardingState> {
       final updated = state.uploadedDocuments.where((d) => d.id != documentId).toList();
       state = state.copyWith(uploadedDocuments: updated);
     } catch (e) {
-      state = state.copyWith(errorMessage: 'दस्तावेज़ हटाने में त्रुटि: $e');
+      state = state.copyWith(errorMessage: 'दस्तावेज़ हटाने में त्रुटि:.');
     }
   }
 
@@ -309,6 +309,11 @@ class OwnerOnboardingNotifier extends Notifier<OwnerOnboardingState> {
     }
     if (!state.isStep3Valid) {
       state = state.copyWith(errorMessage: 'कृपया सही मोहल्ला और 6 अंकों का पिन कोड दर्ज करें।');
+      return false;
+    }
+
+    if (!state.isStep4Valid) {
+      state = state.copyWith(currentStep: 3, errorMessage: 'Upload at least one business proof.');
       return false;
     }
 
@@ -351,7 +356,7 @@ class OwnerOnboardingNotifier extends Notifier<OwnerOnboardingState> {
       debugPrint('[OwnerOnboardingNotifier] submitForVerification error: $e');
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: 'सत्यापन अनुरोध सबमिट करने में विफल: $e',
+        errorMessage: 'सत्यापन अनुरोध सबमिट करने में विफल:.',
       );
       return false;
     }

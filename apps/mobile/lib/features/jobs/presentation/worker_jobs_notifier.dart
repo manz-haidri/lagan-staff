@@ -88,7 +88,7 @@ class WorkerJobsNotifier extends Notifier<WorkerJobsState> {
       state = state.copyWith(
         isLoading: false,
         isRefreshing: false,
-        errorMessage: 'उपलब्ध कार्य लोड करने में विफल: $e',
+        errorMessage: 'उपलब्ध कार्य लोड करने में विफल.',
       );
     }
   }

@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/widgets/app_atmosphere.dart';
 import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/app_loaders.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../jobs/presentation/owner_jobs_notifier.dart';
+import '../../jobs/widgets/job_applicants_pill.dart';
 import '../presentation/owner_onboarding_notifier.dart';
 
 class OwnerJobHistoryScreen extends ConsumerStatefulWidget {
@@ -36,95 +40,106 @@ class _OwnerJobHistoryScreenState extends ConsumerState<OwnerJobHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.limeGlow.withValues(alpha: 0.42),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         title: Text(strings.ownerJobHistoryTitle),
         actions: const [
           LanguageSelectorButton(),
           SizedBox(width: 8),
         ],
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+        leading: AppCircleIconButton(
+          icon: Icons.arrow_back,
           onPressed: () => context.pop(),
         ),
       ),
-      body: SafeArea(
-        child: businessAsync.when(
-          data: (biz) {
-            if (biz == null) {
-              return EmptyStateWidget(
-                icon: Icons.storefront_outlined,
-                title: strings.businessProfileIncomplete,
-                description: strings.businessProfileIncompleteDesc,
-                actionLabel: strings.setupBusinessButton,
-                onAction: () => context.push('/owner/onboarding'),
-              );
-            }
+      body: AppAuraBackdrop(
+        child: SafeArea(
+          child: businessAsync.when(
+            data: (biz) {
+              if (biz == null) {
+                return EmptyStateWidget(
+                  icon: Icons.storefront_outlined,
+                  title: strings.businessProfileIncomplete,
+                  description: strings.businessProfileIncompleteDesc,
+                  actionLabel: strings.setupBusinessButton,
+                  onAction: () => context.push('/owner/onboarding'),
+                );
+              }
 
-            return Column(
-              children: [
-                // Filter Chips Row
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  color: AppColors.surface,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: filterOptions.map((opt) {
-                        final key = opt.$1;
-                        final label = opt.$2;
-                        final isSelected = _selectedFilter == key;
+              return Column(
+                children: [
+                  // Filter Chips Row
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.72),
+                      border: const Border(
+                        bottom: BorderSide(color: AppColors.border),
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: filterOptions.map((opt) {
+                          final key = opt.$1;
+                          final label = opt.$2;
+                          final isSelected = _selectedFilter == key;
 
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: FilterChip(
-                            label: Text(label),
-                            selected: isSelected,
-                            selectedColor: AppColors.primary,
-                            backgroundColor: AppColors.surfaceMuted,
-                            labelStyle: TextStyle(
-                              fontSize: 12,
-                              fontWeight:
-                                  isSelected ? FontWeight.w700 : FontWeight.w500,
-                              color: isSelected
-                                  ? Colors.white
-                                  : AppColors.textPrimary,
-                            ),
-                            checkmarkColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: BorderSide(
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text(label),
+                              selected: isSelected,
+                              selectedColor: AppColors.primary,
+                              backgroundColor: AppColors.surface,
+                              labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight:
+                                    isSelected ? FontWeight.w700 : FontWeight.w600,
                                 color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.border,
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
                               ),
+                              checkmarkColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: AppDimensions.roundedPill,
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.border,
+                                ),
+                              ),
+                              onSelected: (_) {
+                                setState(() {
+                                  _selectedFilter = key;
+                                });
+                              },
                             ),
-                            onSelected: (_) {
-                              setState(() {
-                                _selectedFilter = key;
-                              });
-                            },
-                          ),
-                        );
-                      }).toList(),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ),
-                ),
 
-                // Jobs List
-                Expanded(
-                  child: _buildJobsList(
-                    biz.id,
-                    strings,
-                    statusFilter: _selectedFilter == 'all' ? null : _selectedFilter,
+                  // Jobs List
+                  Expanded(
+                    child: _buildJobsList(
+                      biz.id,
+                      strings,
+                      statusFilter: _selectedFilter == 'all' ? null : _selectedFilter,
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
-          loading: () => Center(
-            child: AppLoader(message: strings.loading),
-          ),
-          error: (e, _) => Center(
-            child: Text('Error: $e'),
+                ],
+              );
+            },
+            loading: () => Center(
+              child: AppLoader(message: strings.loading),
+            ),
+            error: (e, _) => Center(
+              child: const Text('Could not load the data. Please try again.'),
+            ),
           ),
         ),
       ),
@@ -159,6 +174,10 @@ class _OwnerJobHistoryScreenState extends ConsumerState<OwnerJobHistoryScreen> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: AppCard(
+                  onTap: () async {
+                    await context.push('/jobs/detail/${job.id}');
+                    ref.invalidate(applicantsProvider(job.id));
+                  },
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -167,17 +186,20 @@ class _OwnerJobHistoryScreenState extends ConsumerState<OwnerJobHistoryScreen> {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceMuted,
-                              borderRadius: BorderRadius.circular(6),
+                              color: AppColors.primaryTint,
+                              borderRadius: AppDimensions.roundedPill,
+                              border: Border.all(
+                                color: AppColors.primary.withValues(alpha: 0.20),
+                              ),
                             ),
                             child: Text(
-                              job.categoryName,
+                              strings.localizeBilingual(job.categoryName),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                               ),
                             ),
                           ),
@@ -240,7 +262,18 @@ class _OwnerJobHistoryScreenState extends ConsumerState<OwnerJobHistoryScreen> {
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          AppBadge.neutral(label: job.statusDisplayNameFor(strings.language)),
+                          Row(
+                            children: [
+                              JobApplicantsPill(
+                                jobId: job.id,
+                                isPublishedOrActive: job.status == 'published' ||
+                                    job.status == 'filled' ||
+                                    job.status == 'in_progress',
+                              ),
+                              const SizedBox(width: 6),
+                              AppBadge.neutral(label: job.statusDisplayNameFor(strings.language)),
+                            ],
+                          ),
                         ],
                       ),
                     ],
@@ -255,7 +288,7 @@ class _OwnerJobHistoryScreenState extends ConsumerState<OwnerJobHistoryScreen> {
         child: AppLoader(message: strings.loading),
       ),
       error: (e, _) => Center(
-        child: Text('Error: $e'),
+        child: const Text('Could not load the data. Please try again.'),
       ),
     );
   }

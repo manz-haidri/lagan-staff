@@ -13,6 +13,8 @@ class AuthUiState {
   final AuthStatus status;
   final String? errorMessage;
   final String? phone;
+  final String? verificationId;
+  final String? otpChallengeToken;
   final int resendCooldownSeconds;
   final UserProfile? userProfile;
 
@@ -20,6 +22,8 @@ class AuthUiState {
     this.status = AuthStatus.initial,
     this.errorMessage,
     this.phone,
+    this.verificationId,
+    this.otpChallengeToken,
     this.resendCooldownSeconds = 0,
     this.userProfile,
   });
@@ -32,14 +36,20 @@ class AuthUiState {
     AuthStatus? status,
     String? errorMessage,
     String? phone,
+    String? verificationId,
+    String? otpChallengeToken,
     int? resendCooldownSeconds,
     UserProfile? userProfile,
     bool clearError = false,
+    bool clearChallenge = false,
   }) {
     return AuthUiState(
       status: status ?? this.status,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       phone: phone ?? this.phone,
+      verificationId: clearChallenge ? null : (verificationId ?? this.verificationId),
+      otpChallengeToken:
+          clearChallenge ? null : (otpChallengeToken ?? this.otpChallengeToken),
       resendCooldownSeconds: resendCooldownSeconds ?? this.resendCooldownSeconds,
       userProfile: userProfile ?? this.userProfile,
     );

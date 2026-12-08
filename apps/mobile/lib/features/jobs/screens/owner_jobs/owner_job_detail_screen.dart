@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/widgets/app_atmosphere.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_cards.dart';
 import '../../../../core/widgets/app_loaders.dart';
+import '../../../../core/widgets/worker_avatar.dart';
+import '../../../owner/presentation/owner_onboarding_notifier.dart';
 import '../../data/job_repository.dart';
 import '../../models/job_model.dart';
 import '../../models/job_status.dart';
@@ -15,39 +19,74 @@ import '../../presentation/owner_jobs_notifier.dart';
 
 class OwnerJobDetailScreen extends ConsumerStatefulWidget {
   final String jobId;
+  final JobModel? initialJob;
 
-  const OwnerJobDetailScreen({super.key, required this.jobId});
+  const OwnerJobDetailScreen({super.key, required this.jobId, this.initialJob});
 
   @override
   ConsumerState<OwnerJobDetailScreen> createState() => _OwnerJobDetailScreenState();
 }
 
 class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
+  String? _confirming;
+
+  Future<void> _confirm(JobApplicant applicant, AppStrings strings) async {
+    if (_confirming != null) return;
+    setState(() => _confirming = applicant.id);
+    try {
+      await ref.read(jobRepositoryProvider).confirmApplicant(widget.jobId, applicant.id);
+      if (!mounted) return;
+      ref.invalidate(applicantsProvider(widget.jobId));
+      ref.invalidate(jobDetailProvider(widget.jobId));
+      ref.invalidate(ownerJobsListProvider);
+      ref.invalidate(ownerJobHistoryProvider);
+      ref.invalidate(ownerBusinessStatsProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.language == AppLanguage.hindi
+                ? '${applicant.name} की बुकिंग पक्की हो गई!'
+                : '${applicant.name} confirmed for this shift!',
+          ),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.operationFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _confirming = null);
+    }
+  }
+
   bool _isCancelling = false;
   bool _isUpdating = false;
 
-  void _showCancelDialog(BuildContext context, JobModel job) {
+  void _showCancelDialog(BuildContext context, JobModel job, AppStrings strings) {
     final reasonController = TextEditingController();
 
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: const Text('कार्य रद्द करें (Cancel Job)?', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(strings.cancelJobTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'क्या आप वाकई इस कार्य को रद्द करना चाहते हैं? रद्द करने के बाद यह कार्य कार्यकर्ताओं की सूची से तुरंत हटा दिया जाएगा।',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            Text(
+              strings.cancelJobConfirmationDesc,
+              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             AppSpacing.vMd,
             TextField(
               controller: reasonController,
-              decoration: const InputDecoration(
-                labelText: 'रद्द करने का कारण (Reason)',
-                hintText: 'उदा. कार्यक्रम स्थगित या तिथि परिवर्तित',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: strings.cancelReasonLabel,
+                hintText: strings.cancelReasonHint,
+                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
@@ -56,7 +95,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('वापस (No)'),
+            child: Text(strings.noWord),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
@@ -69,10 +108,13 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                   reason: reasonController.text.trim().isEmpty ? null : reasonController.text.trim(),
                 );
                 ref.invalidate(jobDetailProvider(job.id));
+                ref.invalidate(ownerJobsListProvider);
+                ref.invalidate(ownerJobHistoryProvider);
+                ref.invalidate(ownerBusinessStatsProvider);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('कार्य सफलतापूर्वक रद्द कर दिया गया।'),
+                    SnackBar(
+                      content: Text(strings.jobCancelledSuccess),
                       backgroundColor: AppColors.success,
                     ),
                   );
@@ -80,21 +122,21 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('त्रुटि: $e'), backgroundColor: AppColors.error),
+                    SnackBar(content: Text(strings.operationFailed), backgroundColor: AppColors.error),
                   );
                 }
               } finally {
                 if (mounted) setState(() => _isCancelling = false);
               }
             },
-            child: const Text('हाँ, रद्द करें', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            child: Text(strings.yesCancelButton, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
     );
   }
 
-  void _showUpdatePublishedDialog(BuildContext context, JobModel job) {
+  void _showUpdatePublishedDialog(BuildContext context, JobModel job, AppStrings strings) {
     final venueController = TextEditingController(text: job.venueName ?? '');
     final addressController = TextEditingController(text: job.reportingAddress);
     final localityController = TextEditingController(text: job.locality);
@@ -109,7 +151,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -129,9 +171,11 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'प्रकाशित कार्य विवरण अपडेट करें',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                    Expanded(
+                      child: Text(
+                        strings.updateJobDetailsTitle,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded),
@@ -139,26 +183,26 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                     ),
                   ],
                 ),
-                const Text(
-                  'लाइव कार्य के स्थल, पता व निर्देशों में सुरक्षित संशोधन करें। मानदेय व दिनांक बदलने हेतु नया कार्य पोस्ट करें।',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                Text(
+                  strings.updateJobDetailsDesc,
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
                 const Divider(height: 24),
 
                 TextField(
                   controller: venueController,
-                  decoration: const InputDecoration(
-                    labelText: 'स्थल / हॉल का नाम (Venue Name)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: strings.venueNameLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 AppSpacing.vSm,
 
                 TextField(
                   controller: addressController,
-                  decoration: const InputDecoration(
-                    labelText: 'रिपोर्टिंग का पता (Reporting Address)*',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: strings.reportingAddressLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   maxLines: 2,
                 ),
@@ -166,18 +210,18 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
 
                 TextField(
                   controller: localityController,
-                  decoration: const InputDecoration(
-                    labelText: 'क्षेत्र / मुहल्ला (Locality)*',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: strings.localityLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 AppSpacing.vSm,
 
                 TextField(
                   controller: descController,
-                  decoration: const InputDecoration(
-                    labelText: 'कार्य विवरण (Description)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: strings.descriptionLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   maxLines: 2,
                 ),
@@ -185,34 +229,35 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
 
                 TextField(
                   controller: instructionsController,
-                  decoration: const InputDecoration(
-                    labelText: 'विशेष निर्देश / ड्रेस कोड',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: strings.specialInstructionsFieldLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 AppSpacing.vSm,
 
                 TextField(
                   controller: paymentController,
-                  decoration: const InputDecoration(
-                    labelText: 'भुगतान निर्देश (Payment Instructions)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: strings.paymentInstructionsFieldLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 AppSpacing.vSm,
 
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('भोजन सुविधा उपलब्ध', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  title: Text(strings.foodSummaryLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   value: food,
+                  activeThumbColor: AppColors.primary,
                   onChanged: (v) => setSheetState(() => food = v),
                 ),
                 if (food) ...[
                   TextField(
                     controller: foodDetailsController,
-                    decoration: const InputDecoration(
-                      labelText: 'भोजन विवरण (उदा. दोपहर का भोजन व चाय)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: strings.foodDetailsFieldLabel,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   AppSpacing.vSm,
@@ -220,16 +265,17 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
 
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('वाहन / पिकअप सुविधा', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  title: Text(strings.transportSummaryLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   value: transport,
+                  activeThumbColor: AppColors.primary,
                   onChanged: (v) => setSheetState(() => transport = v),
                 ),
                 if (transport) ...[
                   TextField(
                     controller: transportDetailsController,
-                    decoration: const InputDecoration(
-                      labelText: 'वाहन विवरण (उदा. स्टेशन से पिकअप)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: strings.transportDetailsFieldLabel,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   AppSpacing.vSm,
@@ -237,14 +283,14 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
 
                 AppSpacing.vMd,
                 AppPrimaryButton(
-                  label: _isUpdating ? 'अपडेट हो रहा है...' : 'विवरण सुरक्षित करें (Save Updates)',
+                  label: _isUpdating ? strings.updatingButton : strings.saveUpdatesButton,
                   icon: Icons.check_circle_rounded,
                   onPressed: _isUpdating
                       ? null
                       : () async {
                           if (addressController.text.trim().isEmpty || localityController.text.trim().isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('पता और क्षेत्र अनिवार्य हैं।'), backgroundColor: AppColors.error),
+                              SnackBar(content: Text(strings.addressAndLocalityRequired), backgroundColor: AppColors.error),
                             );
                             return;
                           }
@@ -268,10 +314,13 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                             );
 
                             ref.invalidate(jobDetailProvider(job.id));
+                            ref.invalidate(ownerJobsListProvider);
+                            ref.invalidate(ownerJobHistoryProvider);
+                            ref.invalidate(ownerBusinessStatsProvider);
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('कार्य विवरण सफलतापूर्वक अपडेट कर दिया गया।'),
+                                SnackBar(
+                                  content: Text(strings.jobDetailsUpdatedSuccess),
                                   backgroundColor: AppColors.success,
                                 ),
                               );
@@ -279,7 +328,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('अपडेट विफल: $e'), backgroundColor: AppColors.error),
+                                SnackBar(content: Text('${strings.updateFailedPrefix}$e'), backgroundColor: AppColors.error),
                               );
                             }
                           } finally {
@@ -298,39 +347,63 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final jobAsync = ref.watch(jobDetailProvider(widget.jobId));
+    ref.watch(applicantsProvider(widget.jobId));
+    final displayJob = jobAsync.asData?.value ?? widget.initialJob;
     final strings = ref.watch(stringsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(strings.jobDetailsTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+        leading: context.canPop()
+            ? AppCircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: strings.back,
+                onPressed: () => context.pop(),
+              )
+            : null,
+        title: Text(strings.jobDetailsTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           const LanguageSelectorButton(),
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: () => ref.invalidate(jobDetailProvider(widget.jobId)),
+          AppCircleIconButton(
+            icon: Icons.refresh_rounded,
+            tooltip: strings.refresh,
+            onPressed: () {
+              ref.invalidate(jobDetailProvider(widget.jobId));
+              ref.invalidate(applicantsProvider(widget.jobId));
+            },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
         ],
       ),
-      body: jobAsync.when(
-        data: (job) => _buildBody(context, job, strings),
-        loading: () => Center(child: AppLoader(message: strings.loading)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+      body: AppAuraBackdrop(
+        child: displayJob != null
+            ? _buildBody(context, displayJob, strings)
+            : (jobAsync.hasError
+                ? const Center(child: Text('Could not load the data. Please try again.'))
+                : Center(child: AppLoader(message: strings.loading))),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, JobModel job, AppStrings strings) {
-    return SingleChildScrollView(
-      padding: AppSpacing.pagePadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Status Notification Banner
-          _buildStatusBanner(context, job),
-          AppSpacing.vMd,
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () async {
+        ref.invalidate(jobDetailProvider(widget.jobId));
+        ref.invalidate(applicantsProvider(widget.jobId));
+      },
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: AppSpacing.pagePadding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Status Notification Banner
+            _buildStatusBanner(context, job, strings),
+            AppSpacing.vMd,
 
+            _buildApplicantsSection(context, job, strings),
+            AppSpacing.vMd,
           // Main Job Overview Card
           AppCard(
             child: Column(
@@ -339,9 +412,17 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      job.categoryName,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryTint,
+                        borderRadius: AppDimensions.roundedPill,
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
+                      ),
+                      child: Text(
+                        strings.localizeBilingual(job.categoryName),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
+                      ),
                     ),
                     _buildStatusBadge(job, strings),
                   ],
@@ -363,24 +444,24 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                 // Shift & Timing
                 _buildInfoRow(
                   icon: Icons.calendar_today_rounded,
-                  label: 'तारीख व शिफ्ट समय',
-                  value: '${job.shiftDate} • ${job.formattedShiftTime}',
+                  label: strings.dateAndShiftLabel,
+                  value: '${job.shiftDate} • ${job.formattedShiftTimeFor(strings.language)}',
                 ),
                 AppSpacing.vSm,
 
                 // Workers Quota
                 _buildInfoRow(
                   icon: Icons.people_outline_rounded,
-                  label: 'आवश्यक कार्यकर्ता',
-                  value: '${job.workersNeeded} कार्यकर्ता आवश्यक (${job.workersConfirmed} पुष्ट)',
+                  label: strings.workersNeededSummaryLabel,
+                  value: strings.workersNeededWithConfirmed(job.workersNeeded, job.workersConfirmed),
                 ),
                 AppSpacing.vSm,
 
                 // Wage
                 _buildInfoRow(
                   icon: Icons.currency_rupee_rounded,
-                  label: 'मानदेय (Wage)',
-                  value: job.formattedWage,
+                  label: strings.wageSummaryLabel,
+                  value: job.formattedWageFor(strings.language),
                   valueColor: AppColors.success,
                   isBold: true,
                 ),
@@ -389,7 +470,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                   Padding(
                     padding: const EdgeInsets.only(left: 24),
                     child: Text(
-                      'भुगतान निर्देश: ${job.paymentInstructions}',
+                      '${strings.paymentInstructionsPrefix}${job.paymentInstructions}',
                       style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                     ),
                   ),
@@ -399,7 +480,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                 // Venue & Location
                 _buildInfoRow(
                   icon: Icons.location_on_outlined,
-                  label: 'स्थल व पता',
+                  label: strings.venueAddressSummaryLabel,
                   value: '${job.venueName != null && job.venueName!.isNotEmpty ? '${job.venueName}, ' : ''}${job.reportingAddress}, ${job.locality}, ${job.city} (${job.pincode})',
                 ),
               ],
@@ -413,16 +494,19 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('आवश्यक हुनर / कौशल (Required Skills)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  Text(strings.skillsSection, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                   AppSpacing.vSm,
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: job.skills.map((s) {
                       return Chip(
-                        label: Text(s.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                        side: BorderSide.none,
+                        label: Text(
+                          strings.localizeBilingual(s.name),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
+                        ),
+                        backgroundColor: AppColors.primaryTint,
+                        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.22)),
                       );
                     }).toList(),
                   ),
@@ -437,25 +521,33 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('सुविधाएं व निर्देश (Perks & Requirements)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Text(strings.perksAndRequirementsTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 AppSpacing.vSm,
                 _buildInfoRow(
                   icon: Icons.restaurant_rounded,
-                  label: 'भोजन सुविधा',
-                  value: job.foodProvided ? 'हाँ ${job.foodDetails != null ? '(${job.foodDetails})' : ''}' : 'नहीं',
+                  label: strings.foodSummaryLabel,
+                  value: job.foodProvided
+                      ? (job.foodDetails != null && job.foodDetails!.trim().isNotEmpty
+                          ? '${strings.yesWord} (${strings.localizeBilingual(job.foodDetails!)})'
+                          : strings.yesWord)
+                      : strings.noWord,
                 ),
                 AppSpacing.vSm,
                 _buildInfoRow(
                   icon: Icons.directions_bus_outlined,
-                  label: 'वाहन सुविधा',
-                  value: job.transportProvided ? 'हाँ ${job.transportDetails != null ? '(${job.transportDetails})' : ''}' : 'नहीं',
+                  label: strings.transportSummaryLabel,
+                  value: job.transportProvided
+                      ? (job.transportDetails != null && job.transportDetails!.trim().isNotEmpty
+                          ? '${strings.yesWord} (${strings.localizeBilingual(job.transportDetails!)})'
+                          : strings.yesWord)
+                      : strings.noWord,
                 ),
                 if (job.specialInstructions != null && job.specialInstructions!.isNotEmpty) ...[
                   AppSpacing.vSm,
                   _buildInfoRow(
                     icon: Icons.info_outline_rounded,
-                    label: 'विशेष निर्देश',
-                    value: job.specialInstructions!,
+                    label: strings.specialInstructionsSummaryLabel,
+                    value: strings.localizeBilingual(job.specialInstructions!),
                   ),
                 ],
               ],
@@ -467,7 +559,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
           // 0. Attendance Roster (Phase 7)
           if (job.status == JobStatus.published) ...[
             AppPrimaryButton(
-              label: 'उपस्थिति रोस्टर देखें (Attendance Roster)',
+              label: strings.viewAttendanceRosterButton,
               icon: Icons.how_to_reg_rounded,
               onPressed: () => context.push('/owner/attendance/${job.id}'),
             ),
@@ -477,9 +569,9 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
           // 1. For Published Jobs: Update Non-Critical Details
           if (job.status == JobStatus.published && !job.isExpired) ...[
             AppSecondaryButton(
-              label: 'कार्य विवरण अपडेट करें (Update Details)',
+              label: strings.updateJobDetailsButton,
               icon: Icons.edit_note_rounded,
-              onPressed: () => _showUpdatePublishedDialog(context, job),
+              onPressed: () => _showUpdatePublishedDialog(context, job, strings),
             ),
             AppSpacing.vSm,
           ],
@@ -487,7 +579,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
           // 2. For Draft/Rejected: Full Wizard Edit
           if (job.status.isEditable) ...[
             AppSecondaryButton(
-              label: 'कार्य संपादित करें (Edit Job)',
+              label: strings.editJobTitle,
               icon: Icons.edit_note_rounded,
               onPressed: () {
                 ref.read(jobFormNotifierProvider.notifier).loadExistingJob(job);
@@ -500,34 +592,208 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
           // 3. Cancel Job
           if (job.status.isCancellable) ...[
             AppSecondaryButton(
-              label: _isCancelling ? 'रद्द हो रहा है...' : 'कार्य रद्द करें (Cancel Job)',
+              label: _isCancelling ? strings.cancellingButton : strings.cancelJobButton,
               icon: Icons.cancel_outlined,
               borderColor: AppColors.error,
-              onPressed: _isCancelling ? null : () => _showCancelDialog(context, job),
+              onPressed: _isCancelling ? null : () => _showCancelDialog(context, job, strings),
             ),
             AppSpacing.vSm,
           ],
         ],
       ),
+    ),
     );
   }
 
-  Widget _buildStatusBanner(BuildContext context, JobModel job) {
+  Widget _buildApplicantsSection(BuildContext context, JobModel job, AppStrings strings) {
+    final isHindi = strings.language == AppLanguage.hindi;
+    final applicantsAsync = ref.watch(applicantsProvider(job.id));
+
+    return AppCard(
+      borderColor: AppColors.primary.withValues(alpha: 0.25),
+      child: applicantsAsync.when(
+        loading: () => const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: LinearProgressIndicator(color: AppColors.primary),
+        ),
+        error: (_, _) => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                isHindi ? 'इच्छुक कार्यकर्ता लोड नहीं हो सके।' : 'Could not load interested workers.',
+                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              ),
+            ),
+            TextButton(
+              onPressed: () => ref.invalidate(applicantsProvider(job.id)),
+              child: Text(isHindi ? 'फिर लोड करें' : 'Retry'),
+            ),
+          ],
+        ),
+        data: (applicants) {
+          final pendingCount = applicants.where((a) => a.bookingStatus == null).length;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.people_alt_rounded, size: 18, color: AppColors.primaryDark),
+                      const SizedBox(width: 8),
+                      Text(
+                        isHindi
+                            ? 'इच्छुक कार्यकर्ता (${applicants.length})'
+                            : 'Interested Workers (${applicants.length})',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (pendingCount > 0)
+                    AppBadge.pending(
+                      label: isHindi ? '$pendingCount प्रतीक्षित' : '$pendingCount Pending',
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                isHindi
+                    ? 'जिन कार्यकर्ताओं ने इस शिफ्ट के लिए आवेदन किया है, उन्हें यहाँ से पक्का करें।'
+                    : 'Workers who applied for this shift. Confirm to hire them.',
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+              if (applicants.isEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: AppDimensions.roundedMedium,
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Text(
+                    isHindi
+                        ? 'अभी तक किसी कार्यकर्ता ने आवेदन नहीं किया है।'
+                        : 'No workers have applied for this job yet.',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ),
+              ] else ...[
+                const Divider(height: 20),
+                ...applicants.map((applicant) {
+                  final isPending = applicant.bookingStatus == null;
+                  final isConfirmingThis = _confirming == applicant.id;
+                  final canConfirm = isPending &&
+                      _confirming == null &&
+                      job.isAvailableForShift &&
+                      job.spotsRemaining > 0;
+                  final metaParts = [
+                    if (applicant.locality != null && applicant.locality!.isNotEmpty) applicant.locality!,
+                    if (applicant.phone != null && applicant.phone!.isNotEmpty) applicant.phone!,
+                  ];
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      children: [
+                        const WorkerAvatarCircle(radius: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                applicant.name,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              if (metaParts.isNotEmpty)
+                                Text(
+                                  metaParts.join(' • '),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                )
+                              else if (isPending)
+                                Text(
+                                  isHindi ? 'इच्छुक • बुकिंग प्रतीक्षित' : 'Interested • Applied',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.warningDark,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (isPending)
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              minimumSize: const Size(0, 34),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: AppDimensions.roundedPill,
+                              ),
+                            ),
+                            onPressed: canConfirm ? () => _confirm(applicant, strings) : null,
+                            child: isConfirmingThis
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : Text(
+                                    isHindi ? 'पक्का करें' : 'Confirm',
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                  ),
+                          )
+                        else
+                          AppBadge.success(
+                            label: applicant.bookingStatus!.replaceAll('_', ' '),
+                          ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildStatusBanner(BuildContext context, JobModel job, AppStrings strings) {
     if (job.status == JobStatus.pendingAdminApproval) {
       return AppCard(
-        borderColor: AppColors.warning,
-        backgroundColor: AppColors.warning.withValues(alpha: 0.08),
-        child: const Row(
+        borderColor: AppColors.warningBorder,
+        backgroundColor: AppColors.warningBg,
+        child: Row(
           children: [
-            Icon(Icons.hourglass_top_rounded, color: AppColors.warning, size: 24),
-            SizedBox(width: 10),
+            const Icon(Icons.hourglass_top_rounded, color: AppColors.warning, size: 24),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('प्रथम कार्य समीक्षाधीन है', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.warning)),
-                  SizedBox(height: 2),
-                  Text('LaganStaff व्यवस्थापक द्वारा समीक्षा के बाद यह कार्य प्रकाशित किया जाएगा।', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(strings.firstJobUnderReviewTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.warningDark)),
+                  const SizedBox(height: 2),
+                  Text(strings.firstJobUnderReviewDesc, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -538,7 +804,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
 
     if (job.status == JobStatus.rejected) {
       return AppCard(
-        borderColor: AppColors.error,
+        borderColor: AppColors.error.withValues(alpha: 0.45),
         backgroundColor: AppColors.error.withValues(alpha: 0.08),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,7 +815,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'कार्य अस्वीकृत: ${job.adminRejectionReason ?? 'विवरण अपूर्ण है।'}',
+                    strings.jobRejectedTitle(job.adminRejectionReason ?? strings.notEntered),
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.error),
                   ),
                 ),
@@ -557,7 +823,7 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
             ),
             AppSpacing.vSm,
             AppPrimaryButton(
-              label: 'सुधारें और पुनः सबमिट करें (Edit & Resubmit)',
+              label: strings.editJobTitle,
               icon: Icons.edit_note_rounded,
               onPressed: () {
                 ref.read(jobFormNotifierProvider.notifier).loadExistingJob(job);
@@ -573,18 +839,18 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
       if (job.isExpired) {
         return AppCard(
           borderColor: AppColors.border,
-          backgroundColor: AppColors.border.withValues(alpha: 0.2),
-          child: const Row(
+          backgroundColor: AppColors.surfaceMuted,
+          child: Row(
             children: [
-              Icon(Icons.history_toggle_off_rounded, color: AppColors.textMuted, size: 24),
-              SizedBox(width: 10),
+              const Icon(Icons.history_toggle_off_rounded, color: AppColors.textMuted, size: 24),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('शिफ्ट तिथि समाप्त (Shift Expired)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-                    SizedBox(height: 2),
-                    Text('इस कार्य की निर्धारित तिथि बीत चुकी है। यह कार्यकर्ताओं को उपलब्ध सूची में नहीं दिख रहा है।', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    Text(strings.shiftExpiredTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                    const SizedBox(height: 2),
+                    Text(strings.shiftExpiredDesc, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   ],
                 ),
               ),
@@ -594,19 +860,26 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
       }
 
       return AppCard(
-        borderColor: AppColors.success,
-        backgroundColor: AppColors.success.withValues(alpha: 0.08),
-        child: const Row(
+        borderColor: AppColors.primary.withValues(alpha: 0.35),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primaryTint,
+            AppColors.limeGlow.withValues(alpha: 0.45),
+          ],
+        ),
+        child: Row(
           children: [
-            Icon(Icons.check_circle_outline_rounded, color: AppColors.success, size: 24),
-            SizedBox(width: 10),
+            const Icon(Icons.check_circle_outline_rounded, color: AppColors.success, size: 24),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('कार्य लाइव है (Published)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.success)),
-                  SizedBox(height: 2),
-                  Text('यह कार्य गाजीपुर के सभी सक्रिय कार्यकर्ताओं को दिख रहा है।', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(strings.jobIsLiveTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primaryDark)),
+                  const SizedBox(height: 2),
+                  Text(strings.jobIsLiveDesc, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -618,18 +891,18 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
     if (job.status == JobStatus.cancelled) {
       return AppCard(
         borderColor: AppColors.border,
-        backgroundColor: AppColors.border.withValues(alpha: 0.3),
+        backgroundColor: AppColors.surfaceMuted,
         child: Row(
           children: [
             const Icon(Icons.block_rounded, color: AppColors.textMuted, size: 24),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('कार्य रद्द कर दिया गया है (Cancelled)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  Text(strings.jobCancelledTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                   if (job.cancellationReason != null)
-                    Text('कारण: ${job.cancellationReason}', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    Text('${strings.cancellationReasonPrefix}${job.cancellationReason}', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
                 ],
               ),
             ),
@@ -651,8 +924,15 @@ class _OwnerJobDetailScreenState extends ConsumerState<OwnerJobDetailScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.textMuted),
-        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 15, color: AppColors.primaryMid),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

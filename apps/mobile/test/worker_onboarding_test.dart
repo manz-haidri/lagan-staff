@@ -20,6 +20,7 @@ void main() {
         'latitude': 25.5840,
         'longitude': 83.5770,
         'selfie_storage_path': 'u-67890/selfie_123.jpg',
+        'selfie_signed_url': 'https://example.supabase.co/storage/v1/object/sign/worker-selfies/u-67890/selfie_123.jpg?token=abc',
         'status': 'active',
         'is_selfie_verified': true,
         'skills': [
@@ -43,6 +44,10 @@ void main() {
       expect(profile.latitude, 25.5840);
       expect(profile.longitude, 83.5770);
       expect(profile.selfieStoragePath, 'u-67890/selfie_123.jpg');
+      expect(
+        profile.selfieSignedUrl,
+        'https://example.supabase.co/storage/v1/object/sign/worker-selfies/u-67890/selfie_123.jpg?token=abc',
+      );
       expect(profile.status, WorkerAccountStatus.active);
       expect(profile.isSelfieVerified, isTrue);
       expect(profile.isComplete, isTrue);

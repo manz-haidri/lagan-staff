@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AdminShell } from '@/components/layout/AdminShell';
-import { fetchAdminWorkers, reviewWorker, AdminWorkerRecord } from '@/lib/worker-service';
+import { fetchAdminWorkers, AdminWorkerRecord } from '@/lib/worker-service';
 import {
   CheckCircle2,
   Eye,
@@ -16,7 +16,6 @@ export default function WorkerVerificationQueuePage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'pending' | 'needs_attention'>('pending');
   const [searchTerm, setSearchTerm] = useState('');
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -42,16 +41,6 @@ export default function WorkerVerificationQueuePage() {
     return true;
   });
 
-  const handleQuickReview = async (id: string) => {
-    setActionLoading(id);
-    const res = await reviewWorker(id, 'reviewed', 'Quick review approved from verification queue');
-    if (res.success) {
-      setWorkers((prev) =>
-        prev.map((w) => (w.id === id ? { ...w, review_status: 'reviewed' } : w))
-      );
-    }
-    setActionLoading(null);
-  };
 
   return (
     <AdminShell>
@@ -73,7 +62,7 @@ export default function WorkerVerificationQueuePage() {
 
         <Link
           href="/admin/workers"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
         >
           <span>All Workers Directory</span>
         </Link>
@@ -97,7 +86,7 @@ export default function WorkerVerificationQueuePage() {
             onClick={() => setFilter('pending')}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               filter === 'pending'
-                ? 'bg-white text-indigo-950 shadow-xs'
+                ? 'bg-white text-[#1F1F1F] shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -122,13 +111,13 @@ export default function WorkerVerificationQueuePage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search worker by name, phone..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-[#F37021] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Review Queue List */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         {loading ? (
           <div className="p-12 text-center text-xs text-slate-500">Loading review queue...</div>
         ) : queueWorkers.length === 0 ? (
@@ -139,7 +128,7 @@ export default function WorkerVerificationQueuePage() {
           </div>
         ) : (
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#FAF8F5] text-[#736D65] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-4 py-3">Worker Info</th>
                 <th className="px-4 py-3">Location</th>
@@ -150,7 +139,7 @@ export default function WorkerVerificationQueuePage() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {queueWorkers.map((w) => (
-                <tr key={w.id} className="hover:bg-slate-50/80 transition">
+                <tr key={w.id} className="hover:bg-[#FAF6F0] transition">
                   <td className="px-4 py-3.5">
                     <div className="font-semibold text-slate-900">{w.full_name}</div>
                     <div className="font-mono text-[11px] text-slate-500">{w.mobile_number}</div>
@@ -165,7 +154,7 @@ export default function WorkerVerificationQueuePage() {
                         w.skills.map((s, idx) => (
                           <span
                             key={idx}
-                            className="inline-block rounded bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-900"
+                            className="inline-block rounded bg-[#FFF3E8] border border-[#F3DFCE] px-1.5 py-0.5 text-[10px] font-medium text-[#1F1F1F]"
                           >
                             {s}
                           </span>
@@ -180,17 +169,9 @@ export default function WorkerVerificationQueuePage() {
                   </td>
                   <td className="px-4 py-3.5 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => handleQuickReview(w.id)}
-                        disabled={actionLoading === w.id}
-                        className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 shadow-xs"
-                      >
-                        <CheckCircle2 className="h-3 w-3" />
-                        <span>Pass Review</span>
-                      </button>
                       <Link
                         href={`/admin/workers/${w.id}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#F4F0EA] px-2.5 py-1 btn-tactile text-xs font-semibold text-slate-700 hover:bg-slate-200"
                       >
                         <Eye className="h-3 w-3" />
                         <span>Inspect</span>

@@ -1,4 +1,6 @@
 import '../../../core/localization/app_language.dart';
+import '../../jobs/models/job_model.dart';
+import '../../jobs/models/job_status.dart';
 
 class PublishedJob {
   final String id;
@@ -16,6 +18,7 @@ class PublishedJob {
   final int workersNeeded;
   final int workersConfirmed;
   final String status;
+  final JobModel? fullJob;
 
   const PublishedJob({
     required this.id,
@@ -33,7 +36,32 @@ class PublishedJob {
     required this.workersNeeded,
     this.workersConfirmed = 0,
     this.status = 'published',
+    this.fullJob,
   });
+
+  JobModel toJobModel() {
+    if (fullJob != null) return fullJob!;
+    return JobModel(
+      id: id,
+      businessId: '',
+      businessName: businessName,
+      businessLocality: businessLocality,
+      categoryId: '',
+      categoryName: categoryName,
+      title: title,
+      description: description,
+      reportingAddress: reportingAddress,
+      locality: businessLocality,
+      shiftDate: shiftDate,
+      startTime: startTime,
+      endTime: endTime,
+      workersNeeded: workersNeeded,
+      workersConfirmed: workersConfirmed,
+      wageAmount: wageAmount,
+      wageRateUnit: wageRateUnit == 'प्रति शिफ्ट' ? 'per_shift' : wageRateUnit,
+      status: JobStatus.fromString(status),
+    );
+  }
 
   String wageRateUnitFor(AppLanguage language) {
     if (!{'per_shift', '/ shift', 'प्रति शिफ्ट'}.contains(wageRateUnit)) return wageRateUnit;
@@ -66,6 +94,7 @@ class PublishedJob {
       workersNeeded: int.tryParse(json['workers_needed']?.toString() ?? '1') ?? 1,
       workersConfirmed: int.tryParse(json['workers_confirmed']?.toString() ?? '0') ?? 0,
       status: json['status'] as String? ?? 'published',
+      fullJob: JobModel.fromJson(json),
     );
   }
 }

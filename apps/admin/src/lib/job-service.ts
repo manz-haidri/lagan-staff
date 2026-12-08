@@ -48,133 +48,12 @@ export interface AdminJobRecord {
   skills: AdminJobSkill[];
 }
 
-export const fallbackPendingJobs: AdminJobRecord[] = [
-  {
-    id: 'job-ghz-001',
-    business_id: 'b-ghazipur-1',
-    business_name: 'राजवाड़ा बैंक्वेट लॉन (Rajwada Banquet Lawn)',
-    business_category: 'marriage_hall',
-    business_verification_status: 'verified',
-    contact_person: 'सुनील कुमार सिंह',
-    contact_phone: '+91 98765 44332',
-    category_id: 'cat-waiters',
-    category_name: 'वेटर (Waiters)',
-    title: '10 अनुभवी वेटर शादी समारोह के लिए (First Job Submission)',
-    description: 'शाम के भव्य शादी समारोह में वीआईपी डायनिंग और ड्रिंक्स सर्विंग हेतु 10 कुशल वेटर।',
-    venue_name: 'राजवाड़ा बैंक्वेट लॉन, मुख्य द्वार',
-    reporting_address: 'निकट पीजी कॉलेज गेट, मुख्य सड़क, लंका',
-    locality: 'Lanka',
-    city: 'Ghazipur',
-    pincode: '233001',
-    latitude: 25.5840,
-    longitude: 83.5770,
-    shift_date: '2026-11-25',
-    start_time: '18:00:00',
-    end_time: '23:30:00',
-    is_overnight: false,
-    workers_needed: 10,
-    workers_confirmed: 0,
-    wage_amount: 650.0,
-    wage_rate_unit: 'per_shift',
-    payment_instructions: 'शिफ्ट समाप्ति के उपरांत चेक-आउट के समय नकद भुगतान।',
-    food_provided: true,
-    food_details: 'रात का भोजन (Dinner) और शाम की चाय',
-    transport_provided: false,
-    special_instructions: 'सफेद कमीज, काली पैंट, काले जूते अनिवार्य हैं। 17:30 बजे रिपोर्ट करें।',
-    is_first_job: true,
-    status: 'pending_admin_approval',
-    created_at: '2026-11-18T09:15:00Z',
-    skills: [
-      { id: 'sk-1', name: 'टेबल सर्विस' },
-      { id: 'sk-2', name: 'ट्रे हैंडलिंग' },
-    ],
-  },
-  {
-    id: 'job-ghz-002',
-    business_id: 'b-ghazipur-2',
-    business_name: 'शाही दावत कैटरर्स (Shahi Dawat Caterers)',
-    business_category: 'catering_agency',
-    business_verification_status: 'verified',
-    contact_person: 'मोहम्मद असलम',
-    contact_phone: '+91 98765 22119',
-    category_id: 'cat-halwai',
-    category_name: 'हलवाई हेल्पर (Halwai Helpers)',
-    title: '4 हलवाई रसोई सहायक (First Job Submission)',
-    description: 'शादी के भोजन निर्माण में मुख्य हलवाई के सहयोग हेतु अनुभवी रसोइया सहायक।',
-    venue_name: 'शाही दावत सेंट्रल किचन',
-    reporting_address: 'मिश्रा बाजार, कोतवाली के पीछे',
-    locality: 'Mishra Bazar',
-    city: 'Ghazipur',
-    pincode: '233001',
-    latitude: 25.5810,
-    longitude: 83.5720,
-    shift_date: '2026-11-26',
-    start_time: '08:00:00',
-    end_time: '16:00:00',
-    is_overnight: false,
-    workers_needed: 4,
-    workers_confirmed: 0,
-    wage_amount: 750.0,
-    wage_rate_unit: 'per_shift',
-    payment_instructions: 'कार्य समाप्ति पर तुरंत भुगतान।',
-    food_provided: true,
-    food_details: 'सुबह का नाश्ता और दोपहर का भोजन',
-    transport_provided: true,
-    transport_details: 'गाजीपुर रेलवे स्टेशन से पिकअप',
-    special_instructions: 'साफ-सुथरे कपड़े और एप्रन। स्वच्छता का पूरा ध्यान रखें।',
-    is_first_job: true,
-    status: 'pending_admin_approval',
-    created_at: '2026-11-18T08:45:00Z',
-    skills: [
-      { id: 'sk-3', name: 'सब्जी कटिंग' },
-      { id: 'sk-4', name: 'भोजन परोसना' },
-    ],
-  },
-];
-
-export const fallbackMasterJobs: AdminJobRecord[] = [
-  ...fallbackPendingJobs,
-  {
-    id: 'job-ghz-003',
-    business_id: 'b-ghazipur-3',
-    business_name: 'रॉयल हेरिटेज लॉन',
-    business_category: 'marriage_hall',
-    business_verification_status: 'verified',
-    contact_person: 'अनिल कुशवाहा',
-    contact_phone: '+91 98765 11223',
-    category_id: 'cat-cleaners',
-    category_name: 'सफाई कर्मी (Cleaners)',
-    title: '6 सफाई कर्मी मैरिज हॉल नाइट शिफ्ट',
-    description: 'कार्यक्रम उपरांत लॉन एवं टेबल की पूर्ण स्वच्छता।',
-    venue_name: 'रॉयल हेरिटेज लॉन',
-    reporting_address: 'रविंद्रपुरी रोड, गाजीपुर',
-    locality: 'Ravindrapuri',
-    city: 'Ghazipur',
-    pincode: '233001',
-    shift_date: '2026-11-24',
-    start_time: '22:00:00',
-    end_time: '04:00:00',
-    is_overnight: true,
-    workers_needed: 6,
-    workers_confirmed: 4,
-    wage_amount: 550.0,
-    wage_rate_unit: 'per_shift',
-    food_provided: true,
-    transport_provided: false,
-    is_first_job: false,
-    status: 'published',
-    published_at: '2026-11-17T12:00:00Z',
-    created_at: '2026-11-17T11:30:00Z',
-    skills: [{ id: 'sk-5', name: 'हॉल सफाई' }],
-  },
-];
-
 /**
  * Fetch pending first-job submissions for Admin Approval Queue
  */
 export async function fetchJobApprovalsQueue(): Promise<AdminJobRecord[]> {
   if (!isSupabaseConfigured) {
-    return fallbackPendingJobs;
+    return [];
   }
 
   try {
@@ -190,14 +69,14 @@ export async function fetchJobApprovalsQueue(): Promise<AdminJobRecord[]> {
       .order('created_at', { ascending: true });
 
     if (error || !data) {
-      console.warn('[Admin] fetchJobApprovalsQueue query fallback:', error?.message);
-      return fallbackPendingJobs;
+      if (error) console.warn('[Admin] fetchJobApprovalsQueue error:', error.message);
+      return [];
     }
 
     return data.map(formatDbJobRecord);
   } catch (err) {
     console.warn('[Admin] fetchJobApprovalsQueue error:', err);
-    return fallbackPendingJobs;
+    return [];
   }
 }
 
@@ -206,8 +85,7 @@ export async function fetchJobApprovalsQueue(): Promise<AdminJobRecord[]> {
  */
 export async function fetchJobDetail(jobId: string): Promise<AdminJobRecord | null> {
   if (!isSupabaseConfigured) {
-    const found = fallbackMasterJobs.find((j) => j.id === jobId);
-    return found || fallbackPendingJobs[0];
+    return null;
   }
 
   try {
@@ -223,14 +101,13 @@ export async function fetchJobDetail(jobId: string): Promise<AdminJobRecord | nu
       .single();
 
     if (error || !data) {
-      const found = fallbackMasterJobs.find((j) => j.id === jobId);
-      return found || null;
+      return null;
     }
 
     return formatDbJobRecord(data);
   } catch (err) {
     console.warn('[Admin] fetchJobDetail error:', err);
-    return fallbackMasterJobs.find((j) => j.id === jobId) || null;
+    return null;
   }
 }
 
@@ -244,23 +121,7 @@ export async function adminReviewFirstJob(params: {
   internalNotes?: string;
 }): Promise<{ success: boolean; message: string }> {
   if (!isSupabaseConfigured) {
-    // In local demo mode, simulate successful decision
-    const target = fallbackPendingJobs.find((j) => j.id === params.jobId);
-    if (target) {
-      if (params.action === 'approve') {
-        target.status = 'published';
-        target.published_at = new Date().toISOString();
-      } else {
-        target.status = 'rejected';
-        target.admin_rejection_reason = params.rejectionReason;
-      }
-    }
-    return {
-      success: true,
-      message: params.action === 'approve'
-        ? 'प्रथम कार्य स्वीकृत किया गया। व्यवसाय के लिए आगामी ऑटो-पब्लिशिंग अनलॉक हो गई है।'
-        : 'कार्य अस्वीकृत किया गया।',
-    };
+    throw new Error('Supabase is not configured.');
   }
 
   try {
@@ -296,20 +157,7 @@ export async function fetchMasterJobsList(params?: {
   limit?: number;
 }): Promise<{ jobs: AdminJobRecord[]; total: number }> {
   if (!isSupabaseConfigured) {
-    let filtered = [...fallbackMasterJobs];
-    if (params?.status && params.status !== 'all') {
-      filtered = filtered.filter((j) => j.status === params.status);
-    }
-    if (params?.search) {
-      const q = params.search.toLowerCase();
-      filtered = filtered.filter(
-        (j) =>
-          j.title.toLowerCase().includes(q) ||
-          j.business_name.toLowerCase().includes(q) ||
-          j.locality.toLowerCase().includes(q)
-      );
-    }
-    return { jobs: filtered, total: filtered.length };
+    return { jobs: [], total: 0 };
   }
 
   try {
@@ -330,7 +178,9 @@ export async function fetchMasterJobsList(params?: {
       query = query.eq('category_id', params.category);
     }
     if (params?.search) {
-      query = query.or(`title.ilike.%${params.search}%,locality.ilike.%${params.search}%,venue_name.ilike.%${params.search}%`);
+      const term = params.search.trim();
+      if (!/^[\p{L}\p{M}\p{N} '-]{1,80}$/u.test(term)) return { jobs: [], total: 0 };
+      query = query.or(`title.ilike.%${term}%,locality.ilike.%${term}%,venue_name.ilike.%${term}%`);
     }
 
     const page = params?.page || 1;
@@ -343,7 +193,7 @@ export async function fetchMasterJobsList(params?: {
       .range(from, to);
 
     if (error || !data) {
-      return { jobs: fallbackMasterJobs, total: fallbackMasterJobs.length };
+      return { jobs: [], total: 0 };
     }
 
     return {
@@ -352,7 +202,7 @@ export async function fetchMasterJobsList(params?: {
     };
   } catch (err) {
     console.warn('[Admin] fetchMasterJobsList error:', err);
-    return { jobs: fallbackMasterJobs, total: fallbackMasterJobs.length };
+    return { jobs: [], total: 0 };
   }
 }
 
@@ -425,14 +275,7 @@ export async function adminCancelJob(params: {
   reason: string;
 }): Promise<{ success: boolean; message: string }> {
   if (!isSupabaseConfigured) {
-    const target = fallbackMasterJobs.find((j) => j.id === params.jobId);
-    if (target) {
-      target.status = 'cancelled';
-    }
-    return {
-      success: true,
-      message: 'कार्य सफलतापूर्वक व्यवस्थापक द्वारा निरस्त किया गया (Demo Mode)।',
-    };
+    throw new Error('Supabase is not configured.');
   }
 
   try {

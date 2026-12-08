@@ -45,11 +45,11 @@ export default function AdminBookingDetailPage({
   if (!booking) {
     return (
       <AdminShell>
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <div className="rounded-xl border border-[#EAE5DC] bg-white p-8 text-center">
           <p className="text-sm font-semibold text-slate-700">Booking record not found.</p>
           <Link
             href="/admin/bookings"
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4550C]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Bookings Roster
           </Link>
@@ -70,7 +70,7 @@ export default function AdminBookingDetailPage({
       </div>
 
       {/* Main Header */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -85,12 +85,12 @@ export default function AdminBookingDetailPage({
             </p>
           </div>
 
-          <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4 text-center">
-            <span className="text-[10px] font-bold text-indigo-800 uppercase tracking-wider block">
+          <div className="rounded-xl bg-[#FFF3E8] border border-[#F3DFCE] p-4 text-center">
+            <span className="text-[10px] font-bold text-[#B84707] uppercase tracking-wider block">
               Gate Check-in PIN
             </span>
-            <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-indigo-950">
-              <KeyRound className="h-5 w-5 text-indigo-600" />
+            <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-[#1F1F1F]">
+              <KeyRound className="h-5 w-5 text-[#F37021]" />
               <span>{booking.checkin_code}</span>
             </div>
           </div>
@@ -130,15 +130,15 @@ export default function AdminBookingDetailPage({
       {/* Two Column Layout: Worker Info & Business Info */}
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
         {/* Worker Column */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <User className="h-4 w-4 text-indigo-600" />
+              <User className="h-4 w-4 text-[#F37021]" />
               Assigned Worker
             </h2>
             <Link
               href={`/admin/workers/${booking.worker_profile_id}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-900 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F1F1F] hover:underline"
             >
               <span>Worker Dossier</span>
               <ExternalLink className="h-3 w-3" />
@@ -162,15 +162,15 @@ export default function AdminBookingDetailPage({
         </div>
 
         {/* Business Column */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-indigo-600" />
+              <Building2 className="h-4 w-4 text-[#F37021]" />
               Employer Business
             </h2>
             <Link
               href={`/admin/businesses/${booking.business_id}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-900 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F1F1F] hover:underline"
             >
               <span>Business Dossier</span>
               <ExternalLink className="h-3 w-3" />
@@ -195,9 +195,9 @@ export default function AdminBookingDetailPage({
       </div>
 
       {/* Attendance & Completion Verification Card */}
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+      <div className="mt-6 rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs space-y-3">
         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-indigo-600" />
+          <ShieldCheck className="h-4 w-4 text-[#F37021]" />
           Gate Verification & Work Completion Record
         </h2>
 

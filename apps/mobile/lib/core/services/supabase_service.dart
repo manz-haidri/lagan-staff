@@ -23,9 +23,7 @@ class SupabaseService {
       final publishableKey = SupabaseConfig.supabasePublishableKey;
 
       if (url.isEmpty || publishableKey.isEmpty) {
-        debugPrint(
-          '[LaganStaff SupabaseService] WARNING: Supabase URL or Publishable Key is empty. Pass via --dart-define.',
-        );
+        throw StateError('Supabase URL and publishable key are required.');
       }
 
       await Supabase.initialize(

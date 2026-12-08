@@ -6,6 +6,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_cards.dart';
+import '../../../../core/widgets/worker_avatar.dart';
 import '../../presentation/worker_onboarding_notifier.dart';
 
 class Step4SelfieCapture extends StatefulWidget {
@@ -44,7 +45,7 @@ class _Step4SelfieCaptureState extends State<Step4SelfieCapture> {
       if (!mounted) return;
       debugPrint('[Step4SelfieCapture] Camera capture error: $e');
       setState(() {
-        _captureError = '${widget.strings.cameraErrorPrefix}$e';
+        _captureError = widget.strings.operationFailed;
       });
     } finally {
       if (mounted) {
@@ -193,18 +194,34 @@ class _Step4SelfieCaptureState extends State<Step4SelfieCapture> {
                       ),
                       child: Column(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AppColors.success.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
+                          if (widget.state.completedProfile?.selfieSignedUrl != null)
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.success,
+                                  width: 2.5,
+                                ),
+                              ),
+                              child: WorkerAvatarCircle(
+                                imageUrl: widget.state.completedProfile?.selfieSignedUrl,
+                                radius: 44,
+                              ),
+                            )
+                          else
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.success.withValues(alpha: 0.12),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.verified_rounded,
+                                color: AppColors.success,
+                                size: 48,
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.verified_rounded,
-                              color: AppColors.success,
-                              size: 48,
-                            ),
-                          ),
                           AppSpacing.vMd,
                           Text(
                             strings.selfieVerifiedAndUploaded,

@@ -65,7 +65,7 @@ class NotificationCenterNotifier extends Notifier<NotificationCenterState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Failed to load notifications: $e',
+        errorMessage: 'Failed to load notifications.',
       );
     }
   }

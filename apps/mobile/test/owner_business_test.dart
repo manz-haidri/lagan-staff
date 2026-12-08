@@ -212,9 +212,18 @@ void main() {
       expect(validLocationState.isStep3Valid, isTrue);
     });
 
-    test('Step 4 validation: Documents are strictly optional for MVP', () {
+    test('Step 4 validation: Requires at least one uploaded proof', () {
       const stateWithNoDocs = OwnerOnboardingState(uploadedDocuments: []);
-      expect(stateWithNoDocs.isStep4Valid, isTrue);
+      expect(stateWithNoDocs.isStep4Valid, isFalse);
+      final withProof = stateWithNoDocs.copyWith(uploadedDocuments: [
+        BusinessDocumentModel.fromJson({
+          'id': 'proof', 'business_id': 'business', 'storage_path': 'business/card.jpg',
+          'file_name': 'card.jpg', 'document_type': 'visiting_card',
+          'file_size_bytes': 512, 'mime_type': 'image/jpeg',
+        }),
+      ]);
+      expect(withProof.isStep4Valid, isTrue);
+      expect(withProof.copyWith(uploadedDocuments: []).isStep4Valid, isFalse);
     });
   });
 }

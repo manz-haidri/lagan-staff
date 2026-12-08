@@ -108,7 +108,7 @@ export default function AdminBookingsPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search booking ID, worker name, PIN..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-[#F37021] focus:outline-none"
           />
         </div>
 
@@ -116,7 +116,7 @@ export default function AdminBookingsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none"
+            className="rounded-lg border border-[#E2DAD0] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#F37021] focus:outline-none"
           >
             <option value="all">All Booking Statuses</option>
             <option value="confirmed">Confirmed</option>
@@ -130,10 +130,10 @@ export default function AdminBookingsPage() {
       </div>
 
       {/* Table */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#FAF8F5] text-[#736D65] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-4 py-3">Booking ID</th>
                 <th className="px-4 py-3">Shift & Venue</th>
@@ -159,7 +159,7 @@ export default function AdminBookingsPage() {
                 </tr>
               ) : (
                 bookings.map((b) => (
-                  <tr key={b.id} className="hover:bg-slate-50/80 transition">
+                  <tr key={b.id} className="hover:bg-[#FAF6F0] transition">
                     <td className="px-4 py-3.5 font-mono text-[11px] text-slate-500">
                       {b.id.substring(0, 10)}...
                     </td>
@@ -182,8 +182,8 @@ export default function AdminBookingsPage() {
                       <div className="font-mono text-[11px] text-slate-500">{b.worker_phone}</div>
                     </td>
                     <td className="px-4 py-3.5 text-center">
-                      <span className="inline-flex items-center gap-1 font-mono font-black text-xs bg-indigo-50 border border-indigo-200 text-indigo-900 px-2 py-1 rounded">
-                        <KeyRound className="h-3 w-3 text-indigo-600" />
+                      <span className="inline-flex items-center gap-1 font-mono font-black text-xs bg-[#FFF3E8] border border-[#F3DFCE] text-[#1F1F1F] px-2 py-1 rounded">
+                        <KeyRound className="h-3 w-3 text-[#F37021]" />
                         {b.checkin_code}
                       </span>
                     </td>
@@ -196,7 +196,7 @@ export default function AdminBookingsPage() {
                     <td className="px-4 py-3.5 text-right">
                       <Link
                         href={`/admin/bookings/${b.id}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 transition"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#F4F0EA] px-2.5 py-1 btn-tactile text-xs font-semibold text-slate-700 hover:bg-[#FFF3E8] hover:text-[#1F1F1F] transition"
                       >
                         <Eye className="h-3 w-3" />
                         <span>Inspect</span>

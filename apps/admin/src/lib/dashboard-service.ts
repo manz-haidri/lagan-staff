@@ -1,4 +1,3 @@
-import { connection } from 'next/server';
 import { supabase, isSupabaseConfigured } from './supabase';
 
 export interface DashboardMetrics {
@@ -43,54 +42,91 @@ export interface DashboardMetrics {
   };
 }
 
-export const fallbackDashboardMetrics: DashboardMetrics = {
-  users: {
-    total_workers: 24,
-    active_workers: 23,
-    suspended_workers: 1,
-    unreviewed_workers: 4,
-    total_owners: 12,
-    total_businesses: 8,
-    verified_businesses: 5,
-    pending_business_verifications: 2,
-  },
-  jobs: {
-    total_jobs: 18,
-    draft_jobs: 2,
-    pending_approval_jobs: 3,
-    published_jobs: 9,
-    completed_jobs: 2,
-    cancelled_jobs: 2,
-    expired_jobs: 1,
-  },
-  bookings: {
-    total_bookings: 14,
-    confirmed_bookings: 8,
-    checked_in_bookings: 2,
-    completed_bookings: 3,
-    cancelled_bookings: 1,
-  },
-  attendance: {
-    total_records: 12,
-    present: 9,
-    absent: 2,
-    no_show: 1,
-  },
-  complaints: {
-    total_complaints: 4,
-    open: 2,
-    under_review: 1,
-    resolved: 1,
-    dismissed: 0,
-  },
-};
+export type DashboardMetricsStatus = 'ok' | 'unauthenticated' | 'forbidden' | 'error';
 
-export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
+export interface DashboardMetricsResult {
+  metrics: DashboardMetrics | null;
+  status: DashboardMetricsStatus;
+  errorMessage?: string;
+}
+
+/**
+ * Client-side authenticated fetcher for live dashboard metrics.
+ * Uses the active browser Supabase session to query /api/admin/metrics
+ * (with fallback to the get_admin_dashboard_metrics RPC).
+ */
+export async function fetchDashboardMetricsClient(): Promise<DashboardMetricsResult> {
   if (!isSupabaseConfigured) {
-    return fallbackDashboardMetrics;
+    return { metrics: null, status: 'error', errorMessage: 'Supabase is not configured.' };
   }
 
-  await connection();
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
+      return {
+        metrics: null,
+        status: 'unauthenticated',
+        errorMessage: 'Sign in at /login with an authorized Admin account to view live data.',
+      };
+    }
+
+    const res = await fetch('/api/admin/metrics', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      cache: 'no-store',
+    });
+
+    if (res.ok) {
+      const json = (await res.json()) as { metrics?: DashboardMetrics };
+      if (json.metrics) {
+        return { metrics: json.metrics, status: 'ok' };
+      }
+    }
+
+    if (res.status === 401) {
+      return {
+        metrics: null,
+        status: 'unauthenticated',
+        errorMessage: 'Your admin session expired. Please sign in again.',
+      };
+    }
+
+    if (res.status === 403) {
+      const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+      return {
+        metrics: null,
+        status: 'forbidden',
+        errorMessage:
+          errJson.error ||
+          'This signed-in account is not authorized in admin_users or user_roles (admin).',
+      };
+    }
+
+    // Fallback to direct RPC if route handler isn't available
+    const { data, error } = await supabase.rpc('get_admin_dashboard_metrics');
+    if (error) {
+      return { metrics: null, status: 'error', errorMessage: 'Metrics unavailable.' };
+    }
+    if (data) {
+      return { metrics: data as DashboardMetrics, status: 'ok' };
+    }
+
+    return { metrics: null, status: 'error', errorMessage: 'No metrics returned.' };
+  } catch {
+    return { metrics: null, status: 'error', errorMessage: 'Metrics unavailable.' };
+  }
+}
+
+export async function fetchDashboardMetrics(): Promise<DashboardMetrics | null> {
+  if (!isSupabaseConfigured) {
+    return null;
+  }
+
   try {
     const { data, error } = await supabase.rpc('get_admin_dashboard_metrics');
     if (error) throw error;
@@ -101,5 +137,5 @@ export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
     console.error('[DashboardService] Error fetching metrics RPC:', err);
   }
 
-  return fallbackDashboardMetrics;
+  return null;
 }

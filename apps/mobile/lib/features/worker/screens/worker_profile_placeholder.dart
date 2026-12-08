@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/utils/auth_helpers.dart';
+import '../../../core/widgets/app_atmosphere.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/app_loaders.dart';
+import '../../../core/widgets/worker_avatar.dart';
 import '../../auth/presentation/auth_notifier.dart';
 import '../models/worker_profile.dart';
 import '../presentation/worker_onboarding_notifier.dart';
@@ -30,14 +33,18 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.limeGlow.withValues(alpha: 0.42),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         title: Text(strings.workerProfileTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+        leading: AppCircleIconButton(
+          icon: Icons.arrow_back,
           onPressed: () => context.pop(),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
+          AppCircleIconButton(
+            icon: Icons.edit_outlined,
             tooltip: strings.editProfile,
             onPressed: () async {
               await context.push('/worker/onboarding');
@@ -48,31 +55,33 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: AppSpacing.pagePadding,
-          child: workerProfileAsync.when(
-            data: (profile) => _buildProfileBody(
-              context,
-              ref,
-              profile,
-              strings: strings,
-              fallbackName: fallbackName,
-              fallbackPhone: fallbackPhone,
-            ),
-            loading: () => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(40),
-                child: AppLoader(message: strings.loadingProfile),
+      body: AppAuraBackdrop(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: AppSpacing.pagePadding,
+            child: workerProfileAsync.when(
+              data: (profile) => _buildProfileBody(
+                context,
+                ref,
+                profile,
+                strings: strings,
+                fallbackName: fallbackName,
+                fallbackPhone: fallbackPhone,
               ),
-            ),
-            error: (err, _) => _buildProfileBody(
-              context,
-              ref,
-              null,
-              strings: strings,
-              fallbackName: fallbackName,
-              fallbackPhone: fallbackPhone,
+              loading: () => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(40),
+                  child: AppLoader(message: strings.loadingProfile),
+                ),
+              ),
+              error: (err, _) => _buildProfileBody(
+                context,
+                ref,
+                null,
+                strings: strings,
+                fallbackName: fallbackName,
+                fallbackPhone: fallbackPhone,
+              ),
             ),
           ),
         ),
@@ -89,8 +98,11 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
     required String fallbackPhone,
   }) {
     final name = (profile?.fullName.isNotEmpty == true) ? profile!.fullName : fallbackName;
-    final phone = (profile?.phone.isNotEmpty == true) ? profile!.phone : fallbackPhone;
+    final phone = (profile?.phone.isNotEmpty == true)
+        ? AuthHelpers.extractPhoneDisplay(profile!.phone)
+        : fallbackPhone;
     final status = profile?.status ?? WorkerAccountStatus.pendingProfile;
+    final avatarUrl = profile?.selfieSignedUrl ?? ref.watch(authNotifierProvider).userProfile?.avatarUrl;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,21 +112,46 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
           child: Stack(
             alignment: Alignment.bottomRight,
             children: [
-              CircleAvatar(
-                radius: 46,
-                backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                child: const Icon(
-                  Icons.person_rounded,
-                  size: 52,
-                  color: AppColors.primary,
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.primaryLight,
+                      AppColors.primary,
+                      AppColors.primaryDark,
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.28),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: WorkerAvatarCircle(
+                    imageUrl: avatarUrl,
+                    radius: 44,
+                  ),
                 ),
               ),
               if (profile?.isSelfieVerified == true)
                 Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
                     color: AppColors.success,
                     shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
                   ),
                   child: const Icon(
                     Icons.check,
@@ -137,7 +174,7 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
         ),
         AppSpacing.vXs,
         Text(
-          '+91 $phone',
+          phone,
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 14,
@@ -148,9 +185,9 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
         AppSpacing.vSm,
         Center(
           child: status.isActive
-              ? AppBadge.success(label: strings.activeStatus)
+              ? AppBadge.success(label: strings.activeStatus, solid: true)
               : (status.isSuspended
-                  ? AppBadge.error(label: strings.accountSuspendedTitle)
+                  ? AppBadge.error(label: strings.accountSuspendedTitle, solid: true)
                   : AppBadge.pending(label: strings.profileIncompleteBadge)),
         ),
         AppSpacing.vLg,
@@ -205,15 +242,26 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: profile.skills.map((skill) {
-                    return Chip(
-                      label: Text(skill.name),
-                      labelStyle: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
                       ),
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                      side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryTint,
+                        borderRadius: AppDimensions.roundedPill,
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.28),
+                        ),
+                      ),
+                      child: Text(
+                        skill.name,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
                     );
                   }).toList(),
                 ),
@@ -264,7 +312,14 @@ class WorkerProfilePlaceholderScreen extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: AppColors.primary),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: AppColors.primaryDark),
+        ),
         AppSpacing.hMd,
         Expanded(
           child: Column(

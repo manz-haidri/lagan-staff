@@ -86,7 +86,7 @@ class WorkerRepository {
             imageBytes,
             fileOptions: FileOptions(
               contentType: contentType,
-              upsert: true,
+              upsert: false,
             ),
           );
 
@@ -94,6 +94,28 @@ class WorkerRepository {
     } catch (e) {
       debugPrint('[WorkerRepository] Selfie storage upload failed: $e');
       throw Exception('सेल्फी अपलोड विफल (Upload failed): $e');
+    }
+  }
+
+  /// Resolves a short-lived signed URL for a worker's private selfie object.
+  Future<String?> getSelfieSignedUrl(String? rawPath) async {
+    final trimmed = rawPath?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+
+    final objectPath = trimmed.startsWith('worker-selfies/')
+        ? trimmed.substring('worker-selfies/'.length)
+        : trimmed;
+
+    try {
+      return await _supabase.storage
+          .from('worker-selfies')
+          .createSignedUrl(objectPath, 3600);
+    } catch (e) {
+      debugPrint('[WorkerRepository] Failed to sign worker selfie URL: $e');
+      return null;
     }
   }
 
@@ -124,6 +146,7 @@ class WorkerRepository {
       );
 
       if (response is Map<String, dynamic> && response['success'] == true) {
+        final signedUrl = await getSelfieSignedUrl(selfieStoragePath);
         return WorkerProfileModel(
           id: response['worker_profile_id'] as String?,
           userId: response['user_id'] as String? ?? '',
@@ -134,8 +157,9 @@ class WorkerRepository {
           latitude: latitude,
           longitude: longitude,
           selfieStoragePath: selfieStoragePath,
-          status: WorkerAccountStatus.active,
-          isSelfieVerified: true,
+          selfieSignedUrl: signedUrl,
+          status: WorkerAccountStatus.fromString(response['status'] as String?),
+          isSelfieVerified: response['is_selfie_verified'] == true,
         );
       }
 
@@ -152,7 +176,9 @@ class WorkerRepository {
       final response = await _supabase.rpc('get_worker_onboarding_status');
       if (response != null && response is Map<String, dynamic>) {
         if (response['authenticated'] == true && response['has_worker_profile'] == true) {
-          return WorkerProfileModel.fromJson(response);
+          final profile = WorkerProfileModel.fromJson(response);
+          final signedUrl = await getSelfieSignedUrl(profile.selfieStoragePath);
+          return profile.copyWith(selfieSignedUrl: signedUrl);
         } else if (response['authenticated'] == true) {
           // Profile exists in profiles table but worker_profile not created yet
           return WorkerProfileModel(
@@ -176,7 +202,7 @@ class WorkerRepository {
     try {
       final data = await _supabase
           .from('jobs')
-          .select('*, businesses(name, locality), categories(name)')
+          .select('*, businesses(name, locality), categories(name), job_skills(skills(id, category_id, name))')
           .eq('status', 'published')
           .order('shift_date', ascending: true);
 

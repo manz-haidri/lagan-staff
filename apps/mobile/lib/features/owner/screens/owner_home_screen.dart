@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/utils/auth_helpers.dart';
+import '../../../core/widgets/app_atmosphere.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/app_loaders.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../auth/presentation/auth_notifier.dart';
+import '../../jobs/presentation/owner_jobs_notifier.dart';
+import '../../jobs/widgets/job_applicants_pill.dart';
 import '../../notifications/presentation/notification_center_notifier.dart';
 import '../models/business_model.dart';
 import '../models/owner_job_history_item.dart';
@@ -34,6 +38,10 @@ class OwnerHomeScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.limeGlow.withValues(alpha: 0.42),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         title: Text(strings.ownerDashboardTitle),
         automaticallyImplyLeading: false,
         actions: [
@@ -41,24 +49,25 @@ class OwnerHomeScreen extends ConsumerWidget {
           Stack(
             alignment: Alignment.center,
             children: [
-              IconButton(
-                icon: const Icon(Icons.notifications_outlined),
+              AppCircleIconButton(
+                icon: Icons.notifications_outlined,
                 tooltip: strings.notifications,
                 onPressed: () => context.push('/notifications'),
               ),
               if (notifState.unreadCount > 0)
                 Positioned(
-                  top: 8,
-                  right: 8,
+                  top: 6,
+                  right: 4,
                   child: Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.error,
                       shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
                     ),
                     constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
+                      minWidth: 17,
+                      minHeight: 17,
                     ),
                     child: Text(
                       '${notifState.unreadCount}',
@@ -73,21 +82,12 @@ class OwnerHomeScreen extends ConsumerWidget {
                 ),
             ],
           ),
-          IconButton(
-            icon: const Icon(Icons.storefront_outlined),
+          AppCircleIconButton(
+            icon: Icons.storefront_outlined,
             tooltip: strings.businessProfileTooltip,
             onPressed: () => context.push('/owner/profile'),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded),
-            tooltip: strings.signOut,
-            onPressed: () async {
-              await ref.read(authNotifierProvider.notifier).signOut();
-              if (context.mounted) {
-                context.go('/login');
-              }
-            },
-          ),
+          const SizedBox(width: 6),
         ],
       ),
       floatingActionButton: businessAsync.asData?.value?.verificationStatus.isVerified == true
@@ -98,177 +98,205 @@ class OwnerHomeScreen extends ConsumerWidget {
                 strings.postJobButton,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
               ),
-              onPressed: () => context.push('/jobs/create'),
+              onPressed: () async {
+                await context.push('/jobs/create');
+                ref.invalidate(ownerBusinessStatsProvider);
+                ref.invalidate(ownerJobHistoryProvider);
+                ref.invalidate(ownerJobsListProvider);
+              },
             )
           : null,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AppColors.primary,
-          onRefresh: () async {
-            ref.invalidate(currentOwnerBusinessProvider);
-          },
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: AppSpacing.pagePadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Top Business Status Banner
-                businessAsync.when(
-                  data: (biz) => _buildBusinessHeader(
-                    context,
-                    ref,
-                    biz,
-                    strings: strings,
-                    ownerName: ownerName,
-                    ownerPhone: ownerPhone,
-                  ),
-                  loading: () => AppCard(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          const AppLoader(),
-                          const SizedBox(width: 12),
-                          Text(strings.checkingBusinessStatus),
-                        ],
-                      ),
+      body: AppAuraBackdrop(
+        child: SafeArea(
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () async {
+              ref.invalidate(currentOwnerBusinessProvider);
+              ref.invalidate(ownerJobHistoryProvider);
+              ref.invalidate(ownerBusinessStatsProvider);
+              ref.invalidate(applicantsProvider);
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: AppSpacing.pagePadding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Top Business Status Banner
+                  businessAsync.when(
+                    data: (biz) => _buildBusinessHeader(
+                      context,
+                      ref,
+                      biz,
+                      strings: strings,
+                      ownerName: ownerName,
+                      ownerPhone: ownerPhone,
                     ),
-                  ),
-                  error: (e, _) => _buildBusinessHeader(
-                    context,
-                    ref,
-                    null,
-                    strings: strings,
-                    ownerName: ownerName,
-                    ownerPhone: ownerPhone,
-                  ),
-                ),
-                AppSpacing.vLg,
-
-                // Quick Navigation Hub
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildNavCard(
-                        icon: Icons.work_outline_rounded,
-                        title: strings.myJobsTitle,
-                        subtitle: strings.myJobsSubtitle,
-                        onTap: () => context.push('/jobs/my-jobs'),
-                      ),
-                    ),
-                    AppSpacing.hMd,
-                    Expanded(
-                      child: _buildNavCard(
-                        icon: Icons.how_to_reg_rounded,
-                        title: strings.attendanceHistoryScreenTitle,
-                        subtitle: strings.language == AppLanguage.hindi ? 'शिफ्ट उपस्थिति' : 'Shift Attendance',
-                        onTap: () => context.push('/owner/attendance-history'),
-                      ),
-                    ),
-                  ],
-                ),
-                AppSpacing.vMd,
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildNavCard(
-                        icon: Icons.store_rounded,
-                        title: strings.businessProfileScreenTitle,
-                        subtitle: strings.language == AppLanguage.hindi ? 'प्रोफाइल एवं दस्तावेज़' : 'Profile & Docs',
-                        onTap: () => context.push('/owner/profile'),
-                      ),
-                    ),
-                    AppSpacing.hMd,
-                    Expanded(
-                      child: _buildNavCard(
-                        icon: Icons.history_rounded,
-                        title: strings.ownerJobHistoryTitle,
-                        subtitle: strings.ownerJobHistorySubtitle,
-                        onTap: () => context.push('/owner/job-history'),
-                      ),
-                    ),
-                  ],
-                ),
-                AppSpacing.vLg,
-
-                // Real Statistics Section
-                businessAsync.when(
-                  data: (biz) {
-                    if (biz == null) return const SizedBox.shrink();
-                    return _buildStatsSection(ref, biz.id, strings);
-                  },
-                  loading: () => const SizedBox.shrink(),
-                  error: (e, st) => const SizedBox.shrink(),
-                ),
-                AppSpacing.vLg,
-
-                // Recent Job History Preview Section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      strings.ownerJobHistoryTitle,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                        height: 1.2,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => context.push('/owner/job-history'),
-                      child: Text(
-                        strings.language == AppLanguage.hindi ? 'सभी देखें' : 'View All',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                    loading: () => AppCard(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            const AppLoader(),
+                            const SizedBox(width: 12),
+                            Text(strings.checkingBusinessStatus),
+                          ],
                         ),
                       ),
                     ),
-                  ],
-                ),
-                AppSpacing.vSm,
-
-                // Recent Jobs Feed
-                businessAsync.when(
-                  data: (biz) {
-                    if (biz == null) {
-                      return EmptyStateWidget(
-                        icon: Icons.storefront_outlined,
-                        title: strings.noJobsPostedTitle,
-                        description: strings.noJobsPostedDesc,
-                        actionLabel: strings.language == AppLanguage.hindi ? 'व्यापार सेट करें' : 'Setup Business',
-                        onAction: () => context.push('/owner/onboarding'),
-                      );
-                    }
-
-                    return _buildRecentJobsFeed(ref, biz.id, strings);
-                  },
-                  loading: () => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 30),
-                    child: Center(child: AppLoader(message: strings.loadingHistory)),
-                  ),
-                  error: (e, _) => Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text('${strings.errorPrefix}$e'),
-                  ),
-                ),
-                AppSpacing.vXl,
-
-                // Footer
-                Center(
-                  child: Text(
-                    strings.language == AppLanguage.hindi
-                        ? 'LaganStaff • गाजीपुर व्यापार एवं शादी नेटवर्क'
-                        : 'LaganStaff • Ghazipur Business Network',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textMuted,
+                    error: (e, _) => _buildBusinessHeader(
+                      context,
+                      ref,
+                      null,
+                      strings: strings,
+                      ownerName: ownerName,
+                      ownerPhone: ownerPhone,
                     ),
                   ),
-                ),
-              ],
+                  AppSpacing.vLg,
+
+                  // Quick Navigation Hub
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildNavCard(
+                          icon: Icons.work_outline_rounded,
+                          title: strings.myJobsTitle,
+                          subtitle: strings.myJobsSubtitle,
+                          iconColor: AppColors.primary,
+                          iconBgColor: AppColors.primaryTint,
+                          onTap: () async {
+                            await context.push('/jobs/my-jobs');
+                            ref.invalidate(ownerBusinessStatsProvider);
+                            ref.invalidate(ownerJobHistoryProvider);
+                            ref.invalidate(applicantsProvider);
+                          },
+                        ),
+                      ),
+                      AppSpacing.hMd,
+                      Expanded(
+                        child: _buildNavCard(
+                          icon: Icons.how_to_reg_rounded,
+                          title: strings.attendanceHistoryScreenTitle,
+                          subtitle: strings.language == AppLanguage.hindi ? 'शिफ्ट उपस्थिति' : 'Shift Attendance',
+                          iconColor: AppColors.accentPurple,
+                          iconBgColor: AppColors.accentPurpleLight,
+                          onTap: () => context.push('/owner/attendance-history'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vMd,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildNavCard(
+                          icon: Icons.store_rounded,
+                          title: strings.businessProfileScreenTitle,
+                          subtitle: strings.language == AppLanguage.hindi ? 'प्रोफाइल एवं दस्तावेज़' : 'Profile & Docs',
+                          iconColor: AppColors.accent,
+                          iconBgColor: AppColors.accentLight,
+                          onTap: () => context.push('/owner/profile'),
+                        ),
+                      ),
+                      AppSpacing.hMd,
+                      Expanded(
+                        child: _buildNavCard(
+                          icon: Icons.history_rounded,
+                          title: strings.ownerJobHistoryTitle,
+                          subtitle: strings.ownerJobHistorySubtitle,
+                          iconColor: AppColors.accentBlue,
+                          iconBgColor: AppColors.accentBlueLight,
+                          onTap: () async {
+                            await context.push('/owner/job-history');
+                            ref.invalidate(ownerBusinessStatsProvider);
+                            ref.invalidate(ownerJobHistoryProvider);
+                            ref.invalidate(applicantsProvider);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vLg,
+
+                  // Real Statistics Section
+                  businessAsync.when(
+                    data: (biz) {
+                      if (biz == null) return const SizedBox.shrink();
+                      return _buildStatsSection(ref, biz.id, strings);
+                    },
+                    loading: () => const SizedBox.shrink(),
+                    error: (e, st) => const SizedBox.shrink(),
+                  ),
+                  AppSpacing.vLg,
+
+                  // Recent Job History Preview Section
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        strings.ownerJobHistoryTitle,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                          height: 1.2,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => context.push('/owner/job-history'),
+                        child: Text(
+                          strings.language == AppLanguage.hindi ? 'सभी देखें' : 'View All',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vSm,
+
+                  // Recent Jobs Feed
+                  businessAsync.when(
+                    data: (biz) {
+                      if (biz == null) {
+                        return EmptyStateWidget(
+                          icon: Icons.storefront_outlined,
+                          title: strings.noJobsPostedTitle,
+                          description: strings.noJobsPostedDesc,
+                          actionLabel: strings.language == AppLanguage.hindi ? 'व्यापार सेट करें' : 'Setup Business',
+                          onAction: () => context.push('/owner/onboarding'),
+                        );
+                      }
+
+                      return _buildRecentJobsFeed(context, ref, biz.id, strings);
+                    },
+                    loading: () => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 30),
+                      child: Center(child: AppLoader(message: strings.loadingHistory)),
+                    ),
+                    error: (e, _) => Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(strings.operationFailed),
+                    ),
+                  ),
+                  AppSpacing.vXl,
+
+                  // Footer
+                  Center(
+                    child: Text(
+                      strings.language == AppLanguage.hindi
+                          ? 'LaganStaff • गाजीपुर व्यापार एवं शादी नेटवर्क'
+                          : 'LaganStaff • Ghazipur Business Network',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -280,20 +308,34 @@ class OwnerHomeScreen extends ConsumerWidget {
     required IconData icon,
     required String title,
     required String subtitle,
+    required Color iconColor,
+    required Color iconBgColor,
     required VoidCallback onTap,
   }) {
     return AppCard(
       onTap: onTap,
+      borderColor: iconColor.withValues(alpha: 0.22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: AppColors.primary, size: 22),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: iconBgColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 22),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.textMuted,
+              ),
+            ],
           ),
           AppSpacing.vSm,
           Text(
@@ -326,7 +368,14 @@ class OwnerHomeScreen extends ConsumerWidget {
     if (biz == null || biz.verificationStatus.isDraft) {
       return AppCard(
         borderColor: AppColors.accent,
-        backgroundColor: AppColors.accent.withValues(alpha: 0.05),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white,
+            AppColors.accentLight.withValues(alpha: 0.45),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -367,7 +416,14 @@ class OwnerHomeScreen extends ConsumerWidget {
     if (biz.verificationStatus.isPending) {
       return AppCard(
         borderColor: AppColors.warning,
-        backgroundColor: AppColors.warning.withValues(alpha: 0.06),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white,
+            AppColors.warningBg.withValues(alpha: 0.65),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -389,7 +445,7 @@ class OwnerHomeScreen extends ConsumerWidget {
             ),
             AppSpacing.vXs,
             Text(
-              '${biz.categoryType.displayName} • ${biz.locality}, ${isHindi ? 'गाजीपुर' : 'Ghazipur'}',
+              '${biz.categoryType.displayNameFor(strings.language)} • ${biz.locality}, ${isHindi ? 'गाजीपुर' : 'Ghazipur'}',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             AppSpacing.vMd,
@@ -407,7 +463,14 @@ class OwnerHomeScreen extends ConsumerWidget {
     if (biz.verificationStatus.isUnderReview) {
       return AppCard(
         borderColor: AppColors.info,
-        backgroundColor: AppColors.info.withValues(alpha: 0.06),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white,
+            AppColors.accentBlueLight.withValues(alpha: 0.65),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -429,7 +492,7 @@ class OwnerHomeScreen extends ConsumerWidget {
             ),
             AppSpacing.vXs,
             Text(
-              '${biz.categoryType.displayName} • ${biz.locality}, ${isHindi ? 'गाजीपुर' : 'Ghazipur'}',
+              '${biz.categoryType.displayNameFor(strings.language)} • ${biz.locality}, ${isHindi ? 'गाजीपुर' : 'Ghazipur'}',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             AppSpacing.vMd,
@@ -447,7 +510,14 @@ class OwnerHomeScreen extends ConsumerWidget {
     if (biz.verificationStatus.isRejected) {
       return AppCard(
         borderColor: AppColors.error,
-        backgroundColor: AppColors.error.withValues(alpha: 0.06),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white,
+            AppColors.error.withValues(alpha: 0.08),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -497,7 +567,14 @@ class OwnerHomeScreen extends ConsumerWidget {
     if (biz.verificationStatus.isSuspended) {
       return AppCard(
         borderColor: AppColors.error,
-        backgroundColor: AppColors.error.withValues(alpha: 0.08),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white,
+            AppColors.error.withValues(alpha: 0.08),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -529,7 +606,18 @@ class OwnerHomeScreen extends ConsumerWidget {
 
     // Verified Business Active Banner
     return AppCard(
-      backgroundColor: AppColors.primary,
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.primaryDark, AppColors.primaryMid],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.primaryDark.withValues(alpha: 0.24),
+          blurRadius: 20,
+          offset: const Offset(0, 8),
+        ),
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -546,14 +634,17 @@ class OwnerHomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              AppBadge.success(label: strings.verifiedBusinessTitle),
+              AppBadge.success(
+                label: strings.verifiedBusinessTitle,
+                solid: true,
+              ),
             ],
           ),
           AppSpacing.vXs,
           Text(
-            '${biz.categoryType.displayName} • ${biz.locality}, ${isHindi ? 'गाजीपुर' : 'Ghazipur'}',
-            style: const TextStyle(
-              color: Colors.white70,
+            '${biz.categoryType.displayNameFor(strings.language)} • ${biz.locality}, ${isHindi ? 'गाजीपुर' : 'Ghazipur'}',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85),
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -561,8 +652,8 @@ class OwnerHomeScreen extends ConsumerWidget {
           AppSpacing.vSm,
           Text(
             '${isHindi ? 'मालिक:' : 'Owner:'} $ownerName • ${isHindi ? 'फोन:' : 'Phone:'} +91 $ownerPhone',
-            style: const TextStyle(
-              color: Colors.white60,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.72),
               fontSize: 12,
             ),
           ),
@@ -570,16 +661,26 @@ class OwnerHomeScreen extends ConsumerWidget {
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              foregroundColor: AppColors.primaryDark,
+              elevation: 3,
+              shadowColor: Colors.black.withValues(alpha: 0.20),
+              minimumSize: const Size(0, 42),
+              shape: RoundedRectangleBorder(
+                borderRadius: AppDimensions.roundedPill,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             ),
             icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
             label: Text(
               strings.postJobButton,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
             ),
-            onPressed: () => context.push('/jobs/create'),
+            onPressed: () async {
+              await context.push('/jobs/create');
+              ref.invalidate(ownerBusinessStatsProvider);
+              ref.invalidate(ownerJobHistoryProvider);
+              ref.invalidate(ownerJobsListProvider);
+            },
           ),
         ],
       ),
@@ -631,10 +732,20 @@ class OwnerHomeScreen extends ConsumerWidget {
     required Color color,
   }) {
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      borderColor: color.withValues(alpha: 0.22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: 28,
+            height: 4,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: AppDimensions.roundedPill,
+            ),
+          ),
+          AppSpacing.vSm,
           Text(
             value,
             style: TextStyle(
@@ -646,14 +757,18 @@ class OwnerHomeScreen extends ConsumerWidget {
           AppSpacing.vXs,
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildRecentJobsFeed(WidgetRef ref, String businessId, AppStrings strings) {
+  Widget _buildRecentJobsFeed(BuildContext context, WidgetRef ref, String businessId, AppStrings strings) {
     final historyAsync = ref.watch(ownerJobHistoryProvider(
       (businessId: businessId, status: null),
     ));
@@ -669,35 +784,54 @@ class OwnerHomeScreen extends ConsumerWidget {
         }
 
         return Column(
-          children: jobs.take(3).map((job) => _buildJobCard(job, strings)).toList(),
+          children: jobs.take(3).map((job) => _buildJobCard(context, ref, job, strings)).toList(),
         );
       },
       loading: () => Padding(
         padding: const EdgeInsets.all(20),
         child: Center(child: AppLoader(message: strings.loadingHistory)),
       ),
-      error: (e, _) => Text('${strings.errorPrefix}$e'),
+      error: (e, _) => Text(strings.operationFailed),
     );
   }
 
-  Widget _buildJobCard(OwnerJobHistoryItem job, AppStrings strings) {
+  Widget _buildJobCard(
+    BuildContext context,
+    WidgetRef ref,
+    OwnerJobHistoryItem job,
+    AppStrings strings,
+  ) {
     final isHindi = strings.language == AppLanguage.hindi;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: AppCard(
+        onTap: () async {
+          await context.push('/jobs/detail/${job.id}');
+          ref.invalidate(applicantsProvider(job.id));
+        },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  job.categoryName,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTint,
+                    borderRadius: AppDimensions.roundedPill,
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.20),
+                    ),
+                  ),
+                  child: Text(
+                    strings.localizeBilingual(job.categoryName),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primaryDark,
+                    ),
                   ),
                 ),
                 Text(
@@ -732,7 +866,18 @@ class OwnerHomeScreen extends ConsumerWidget {
                   '${job.workersConfirmed}/${job.workersNeeded} ${isHindi ? 'कार्यकर्ता' : 'workers'}',
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
-                AppBadge.neutral(label: job.statusDisplayNameFor(strings.language)),
+                Row(
+                  children: [
+                    JobApplicantsPill(
+                      jobId: job.id,
+                      isPublishedOrActive: job.status == 'published' ||
+                          job.status == 'filled' ||
+                          job.status == 'in_progress',
+                    ),
+                    const SizedBox(width: 6),
+                    AppBadge.neutral(label: job.statusDisplayNameFor(strings.language)),
+                  ],
+                ),
               ],
             ),
           ],

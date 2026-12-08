@@ -48,7 +48,7 @@ export default function AdminBusinessesPage() {
         </div>
         <Link
           href="/admin/business-verifications"
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-800 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#232323] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#343434] transition"
         >
           <Building2 className="h-3.5 w-3.5 text-amber-300" />
           <span>Verification Queue</span>
@@ -56,7 +56,7 @@ export default function AdminBusinessesPage() {
       </div>
 
       {/* Filters & Search Bar */}
-      <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 rounded-xl border border-[#EAE5DC] bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
           <input
@@ -64,7 +64,7 @@ export default function AdminBusinessesPage() {
             placeholder="Search business name, locality, contact person..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-4 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-4 py-1.5 text-xs focus:border-[#F37021] focus:outline-none"
           />
         </div>
 
@@ -73,7 +73,7 @@ export default function AdminBusinessesPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none"
+            className="rounded-lg border border-[#E2DAD0] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#F37021] focus:outline-none"
           >
             <option value="all">All Statuses (सभी स्थितियाँ)</option>
             <option value="verified">Verified (सत्यापित)</option>
@@ -87,7 +87,7 @@ export default function AdminBusinessesPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none"
+            className="rounded-lg border border-[#E2DAD0] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#F37021] focus:outline-none"
           >
             <option value="all">All Categories (सभी श्रेणियाँ)</option>
             <option value="marriage_hall">Marriage Halls</option>
@@ -101,10 +101,10 @@ export default function AdminBusinessesPage() {
       </div>
 
       {/* Businesses Table */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#FAF8F5] text-[#736D65] font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-4 py-3">Business Profile</th>
                 <th className="px-4 py-3">Category</th>
@@ -174,7 +174,7 @@ export default function AdminBusinessesPage() {
                   }
 
                   return (
-                    <tr key={biz.id} className="hover:bg-slate-50/80 transition">
+                    <tr key={biz.id} className="hover:bg-[#FAF6F0] transition">
                       <td className="px-4 py-3.5">
                         <div className="font-semibold text-slate-900">{biz.name}</div>
                         {biz.gst_or_trade_id && (
@@ -217,7 +217,7 @@ export default function AdminBusinessesPage() {
                       <td className="px-4 py-3.5 text-right">
                         <Link
                           href={`/admin/businesses/${biz.id}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 transition"
+                          className="inline-flex items-center gap-1 rounded-md bg-[#F4F0EA] px-2.5 py-1 btn-tactile text-xs font-semibold text-slate-700 hover:bg-[#FFF3E8] hover:text-[#1F1F1F] transition"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           <span>Inspect</span>

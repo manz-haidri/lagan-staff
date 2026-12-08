@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/utils/auth_helpers.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_cards.dart';
+import '../../../../core/widgets/worker_avatar.dart';
 import '../../presentation/worker_onboarding_notifier.dart';
 
 class Step5ReviewSubmit extends StatefulWidget {
@@ -124,19 +126,16 @@ class _Step5ReviewSubmitState extends State<Step5ReviewSubmit> {
                   Container(
                     width: 64,
                     height: 64,
+                    padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.primary, width: 2),
-                      image: widget.state.selfieBytes != null
-                          ? DecorationImage(
-                              image: MemoryImage(widget.state.selfieBytes!),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
                     ),
-                    child: widget.state.selfieBytes == null
-                        ? const Icon(Icons.person, color: AppColors.textMuted)
-                        : null,
+                    child: WorkerAvatarCircle(
+                      imageBytes: widget.state.selfieBytes,
+                      imageUrl: widget.state.completedProfile?.selfieSignedUrl,
+                      radius: 28,
+                    ),
                   ),
                   AppSpacing.hMd,
                   Expanded(
@@ -153,7 +152,7 @@ class _Step5ReviewSubmitState extends State<Step5ReviewSubmit> {
                         ),
                         AppSpacing.vXs,
                         Text(
-                          '${strings.verifiedMobileNumber}: +91 ${widget.state.phone}',
+                          '${strings.verifiedMobileNumber}: ${AuthHelpers.extractPhoneDisplay(widget.state.phone)}',
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,

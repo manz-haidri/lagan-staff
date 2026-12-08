@@ -49,125 +49,6 @@ export interface AdminAuditLog {
   created_at: string;
 }
 
-// Fallback Ghazipur sample businesses for unconfigured/demo environments
-export const fallbackAdminBusinesses: AdminBusinessRecord[] = [
-  {
-    id: 'b-ghazipur-1',
-    name: 'राजवाड़ा बैंक्वेट लॉन (Rajwada Banquet Lawn)',
-    business_type: 'marriage_hall',
-    description: '1500 व्यक्तियों की क्षमता, वातानुकूलित मंडप व पार्किंग सुविधा।',
-    contact_person: 'सुनील कुमार सिंह',
-    contact_phone: '9876543210',
-    country: 'India',
-    state: 'Uttar Pradesh',
-    district: 'Ghazipur',
-    city: 'Ghazipur',
-    locality: 'लंका (Lanka)',
-    address: 'निकट पीजी कॉलेज गेट, मुख्य सड़क, लंका',
-    pincode: '233001',
-    latitude: 25.5840,
-    longitude: 83.5770,
-    gst_or_trade_id: '09AAAAA0000A1Z5',
-    verification_status: 'pending',
-    submitted_at: '2026-11-18T08:30:00Z',
-    is_first_job_approved: false,
-    created_at: '2026-11-18T08:00:00Z',
-    documents: [
-      {
-        id: 'doc-1',
-        business_id: 'b-ghazipur-1',
-        document_type: 'visiting_card',
-        storage_path: 'b-ghazipur-1/visiting_card.jpg',
-        file_name: 'visiting_card.jpg',
-        file_size_bytes: 84200,
-        mime_type: 'image/jpeg',
-        created_at: '2026-11-18T08:15:00Z',
-      },
-      {
-        id: 'doc-2',
-        business_id: 'b-ghazipur-1',
-        document_type: 'business_photo',
-        storage_path: 'b-ghazipur-1/lawn_entrance.jpg',
-        file_name: 'lawn_entrance.jpg',
-        file_size_bytes: 312000,
-        mime_type: 'image/jpeg',
-        created_at: '2026-11-18T08:20:00Z',
-      },
-    ],
-  },
-  {
-    id: 'b-ghazipur-2',
-    name: 'शाही दावत कैटरिंग एजेंसी (Shahi Dawat Caterers)',
-    business_type: 'catering_agency',
-    description: 'अवधी व पारंपरिक शादी भोज विशेषज्ञ, कुशल हलवाई एवं वेटर टीम।',
-    contact_person: 'मो. असलम अंसारी',
-    contact_phone: '9876543211',
-    country: 'India',
-    state: 'Uttar Pradesh',
-    district: 'Ghazipur',
-    city: 'Ghazipur',
-    locality: 'महुआबाग (Mahuabagh)',
-    address: 'दुकान नं. 12, महुआबाग चौराहा',
-    pincode: '233001',
-    verification_status: 'under_review',
-    submitted_at: '2026-11-17T14:00:00Z',
-    is_first_job_approved: false,
-    created_at: '2026-11-17T12:00:00Z',
-    documents: [
-      {
-        id: 'doc-3',
-        business_id: 'b-ghazipur-2',
-        document_type: 'gst_certificate',
-        storage_path: 'b-ghazipur-2/gst_certificate.pdf',
-        file_name: 'gst_certificate.pdf',
-        file_size_bytes: 420000,
-        mime_type: 'application/pdf',
-        created_at: '2026-11-17T13:45:00Z',
-      },
-    ],
-  },
-  {
-    id: 'b-ghazipur-3',
-    name: 'रॉयल हेरिटेज मैरिज लॉन (Royal Heritage)',
-    business_type: 'marriage_hall',
-    description: 'रॉयल थीम आधारित मैरिज वेन्यू व डेकोरेशन।',
-    contact_person: 'अमित श्रीवास्तव',
-    contact_phone: '9876543212',
-    country: 'India',
-    state: 'Uttar Pradesh',
-    district: 'Ghazipur',
-    city: 'Ghazipur',
-    locality: 'सिटी स्टेशन (City Station)',
-    pincode: '233001',
-    verification_status: 'verified',
-    submitted_at: '2026-11-15T10:00:00Z',
-    reviewed_at: '2026-11-15T12:30:00Z',
-    verified_at: '2026-11-15T12:30:00Z',
-    is_first_job_approved: true,
-    created_at: '2026-11-15T09:00:00Z',
-  },
-  {
-    id: 'b-ghazipur-4',
-    name: 'काशी टेंट हाउस एवं लाइट डेकोरेशन',
-    business_type: 'tent_house',
-    description: 'वाटरप्रूफ जर्मन हैंगर, शामियाना, स्टेज व एलईडी लाइट व्यवस्था।',
-    contact_person: 'संजय कुशवाहा',
-    contact_phone: '9876543213',
-    country: 'India',
-    state: 'Uttar Pradesh',
-    district: 'Ghazipur',
-    city: 'Ghazipur',
-    locality: 'मुहम्मदाबाद (Mohammadabad)',
-    pincode: '233212',
-    verification_status: 'rejected',
-    rejection_reason: 'दिए गए पते और संपर्क नंबर का सत्यापन नहीं हो सका। कृपया सही लैंडमार्क दर्ज करें।',
-    submitted_at: '2026-11-16T11:00:00Z',
-    reviewed_at: '2026-11-16T16:00:00Z',
-    is_first_job_approved: false,
-    created_at: '2026-11-16T10:00:00Z',
-  },
-];
-
 /**
  * Fetch all businesses with optional search & filters
  */
@@ -177,55 +58,63 @@ export async function fetchAdminBusinesses(filters?: {
   search?: string;
 }): Promise<AdminBusinessRecord[]> {
   if (!isSupabaseConfigured) {
-    let result = [...fallbackAdminBusinesses];
-    if (filters?.status && filters.status !== 'all') {
-      result = result.filter((b) => b.verification_status === filters.status);
-    }
-    if (filters?.category && filters.category !== 'all') {
-      result = result.filter((b) => b.business_type === filters.category);
-    }
-    if (filters?.search) {
-      const q = filters.search.toLowerCase();
-      result = result.filter(
-        (b) =>
-          b.name.toLowerCase().includes(q) ||
-          b.locality.toLowerCase().includes(q) ||
-          (b.contact_person && b.contact_person.toLowerCase().includes(q))
-      );
-    }
-    return result;
+    return [];
   }
 
   try {
-    let query = supabase
-      .from('businesses')
-      .select('*, business_verification_documents(*)');
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
 
-    if (filters?.status && filters.status !== 'all') {
-      query = query.eq('verification_status', filters.status);
-    }
-    if (filters?.category && filters.category !== 'all') {
-      query = query.eq('business_type', filters.category);
-    }
-    if (filters?.search) {
-      query = query.or(
-        `name.ilike.%${filters.search}%,locality.ilike.%${filters.search}%,contact_person.ilike.%${filters.search}%`
-      );
+    let records: AdminBusinessRecord[] | null = null;
+
+    if (session?.access_token) {
+      const res = await fetch('/api/admin/records?type=businesses', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { records?: AdminBusinessRecord[] };
+        records = json.records || [];
+      }
     }
 
-    const { data, error } = await query.order('created_at', { ascending: false });
-    if (error) throw error;
-    if (data && data.length > 0) {
-      return data.map((item) => ({
+    if (!records) {
+      const { data, error } = await supabase
+        .from('businesses')
+        .select('*, business_verification_documents(*)')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      if (!data) return [];
+
+      records = data.map((item) => ({
         ...item,
         documents: item.business_verification_documents || [],
       })) as AdminBusinessRecord[];
     }
+
+    return records.filter((b) => {
+      if (filters?.status && filters.status !== 'all' && b.verification_status !== filters.status) {
+        return false;
+      }
+      if (filters?.category && filters.category !== 'all' && b.business_type !== filters.category) {
+        return false;
+      }
+      if (filters?.search) {
+        const q = filters.search.toLowerCase();
+        return (
+          b.name.toLowerCase().includes(q) ||
+          b.locality.toLowerCase().includes(q) ||
+          (b.contact_person && b.contact_person.toLowerCase().includes(q))
+        );
+      }
+      return true;
+    });
   } catch (err) {
     console.error('[BusinessService] Error querying businesses:', err);
+    return [];
   }
-
-  return fallbackAdminBusinesses;
 }
 
 /**
@@ -236,21 +125,7 @@ export async function fetchAdminBusinessDetail(id: string): Promise<{
   auditLogs: AdminAuditLog[];
 }> {
   if (!isSupabaseConfigured) {
-    const found = fallbackAdminBusinesses.find((b) => b.id === id) || null;
-    return {
-      business: found,
-      auditLogs: [
-        {
-          id: 'log-demo-1',
-          admin_id: 'admin-system',
-          action_type: found?.verification_status === 'verified' ? 'approve' : 'pending_submission',
-          entity_type: 'business',
-          entity_id: id,
-          details: { status: found?.verification_status },
-          created_at: new Date().toISOString(),
-        },
-      ],
-    };
+    return { business: null, auditLogs: [] };
   }
 
   try {
@@ -278,8 +153,7 @@ export async function fetchAdminBusinessDetail(id: string): Promise<{
     };
   } catch (err) {
     console.error('[BusinessService] Detail fetch error:', err);
-    const found = fallbackAdminBusinesses.find((b) => b.id === id) || null;
-    return { business: found, auditLogs: [] };
+    return { business: null, auditLogs: [] };
   }
 }
 
@@ -292,21 +166,7 @@ export async function performAdminBusinessReview(params: {
   rejectionReason?: string;
 }): Promise<{ success: boolean; error?: string }> {
   if (!isSupabaseConfigured) {
-    // Demo fallback simulator
-    const found = fallbackAdminBusinesses.find((b) => b.id === params.businessId);
-    if (found) {
-      if (params.action === 'approve' || params.action === 'reactivate') {
-        found.verification_status = 'verified';
-      } else if (params.action === 'reject') {
-        found.verification_status = 'rejected';
-        found.rejection_reason = params.rejectionReason;
-      } else if (params.action === 'mark_under_review') {
-        found.verification_status = 'under_review';
-      } else if (params.action === 'suspend') {
-        found.verification_status = 'suspended';
-      }
-      return { success: true };
-    }
+    return { success: false, error: 'Supabase is not configured.' };
   }
 
   try {
@@ -324,7 +184,7 @@ export async function performAdminBusinessReview(params: {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     console.error('[BusinessService] Review action error:', message);
-    return { success: false, error: message };
+    return { success: false, error: 'Operation failed. Refresh and try again.' };
   }
 }
 
@@ -332,8 +192,8 @@ export async function performAdminBusinessReview(params: {
  * Generate a temporary signed download URL for private business documents
  */
 export async function getDocumentSignedUrl(storagePath: string): Promise<string | null> {
-  if (!isSupabaseConfigured) {
-    return '#demo-document-view';
+  if (!isSupabaseConfigured || !storagePath) {
+    return null;
   }
 
   try {

@@ -11,9 +11,12 @@ String notificationRoute(String? type, String? id, AppUserRole? role,
     if (type == 'job' && (entity ?? job) != null) return '/worker/jobs/${entity ?? job}';
   }
   if (role == AppUserRole.owner) {
-    if (type == 'job' && (entity ?? job) != null) return '/jobs/detail/${entity ?? job}';
+    final detailJob = job ?? entity;
+    if ((type == 'job' || type == 'application') && detailJob != null) {
+      return '/jobs/detail/$detailJob';
+    }
     final rosterJob = type == 'booking' ? job : job ?? entity;
-    if (rosterJob != null && {'booking', 'application', 'roster'}.contains(type)) {
+    if (rosterJob != null && {'booking', 'roster'}.contains(type)) {
       return '/owner/attendance/$rosterJob';
     }
   }

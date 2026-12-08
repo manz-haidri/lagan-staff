@@ -64,12 +64,20 @@ class _Step5PerksRequirementsState extends ConsumerState<Step5PerksRequirements>
 
           // Food Perk Card
           AppCard(
+            borderColor: formState.foodProvided ? AppColors.primary.withValues(alpha: 0.4) : AppColors.border,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.restaurant_rounded, color: AppColors.primary),
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.restaurant_rounded, color: AppColors.primaryMid),
+                  ),
                   title: Text(
                     strings.foodProvidedTitle,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
@@ -98,12 +106,20 @@ class _Step5PerksRequirementsState extends ConsumerState<Step5PerksRequirements>
 
           // Transportation Perk Card
           AppCard(
+            borderColor: formState.transportProvided ? AppColors.primary.withValues(alpha: 0.4) : AppColors.border,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.directions_bus_rounded, color: AppColors.primary),
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.directions_bus_rounded, color: AppColors.primaryMid),
+                  ),
                   title: Text(
                     strings.transportProvidedTitle,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),

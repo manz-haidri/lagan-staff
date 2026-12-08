@@ -92,7 +92,7 @@ class _Step4DocumentUploadState extends State<Step4DocumentUpload> {
       if (!mounted) return;
       debugPrint('[Step4DocumentUpload] Pick error: $e');
       setState(() {
-        _uploadError = '${widget.strings.errorPrefix}$e';
+        _uploadError = widget.strings.operationFailed;
       });
     } finally {
       if (mounted) {
@@ -123,7 +123,7 @@ class _Step4DocumentUploadState extends State<Step4DocumentUpload> {
         ),
         AppSpacing.vXs,
         Text(
-          isHindi ? 'मूल दस्तावेज़ या व्यवसाय के साइनबोर्ड की साफ़ फोटो लें। पूरा व्यवसाय नाम दिखना चाहिए।' : 'Photograph the original document or business signboard. Include the full business name from Step 2.',
+          isHindi ? 'मूल दस्तावेज़ या व्यवसाय के साइनबोर्ड की साफ़ फोटो लें। पूरा व्यवसाय नाम दिखना चाहिए।' : 'Photograph the original document or business signboard. Include the full business name as entered in your profile.',
           style: const TextStyle(
             fontSize: 14,
             color: AppColors.textSecondary,
@@ -146,8 +146,8 @@ class _Step4DocumentUploadState extends State<Step4DocumentUpload> {
               Expanded(
                 child: Text(
                   isHindi
-                      ? 'दस्तावेज़ वैकल्पिक हैं। अपलोड से पहले लिखावट जाँची जाती है। अंतिम सत्यापन एडमिन करेगा।'
-                      : 'Documents are optional. Text is checked before upload. An admin reviews the evidence before verifying your business.',
+                      ? 'आगे बढ़ने के लिए कम से कम एक व्यावसायिक प्रमाण अपलोड करें। अपलोड से पहले लिखावट जाँची जाती है। अंतिम सत्यापन एडमिन करेगा।'
+                      : 'Upload at least one business proof to continue. Text is checked before upload. An admin reviews the evidence before verifying your business.',
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -243,7 +243,7 @@ class _Step4DocumentUploadState extends State<Step4DocumentUpload> {
             ),
             child: Center(
               child: Text(
-                isHindi ? 'अभी कोई दस्तावेज़ संलग्न नहीं है (वैकल्पिक)' : 'No documents attached yet (Optional)',
+                isHindi ? 'अभी कोई प्रमाण अपलोड नहीं हुआ है' : 'No proof uploaded yet',
                 style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
               ),
             ),

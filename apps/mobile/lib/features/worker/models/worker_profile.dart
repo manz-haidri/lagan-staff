@@ -61,6 +61,7 @@ class WorkerProfileModel {
   final double? latitude;
   final double? longitude;
   final String? selfieStoragePath;
+  final String? selfieSignedUrl;
   final WorkerAccountStatus status;
   final bool isSelfieVerified;
   final List<WorkerSkillItem> skills;
@@ -79,6 +80,7 @@ class WorkerProfileModel {
     this.latitude,
     this.longitude,
     this.selfieStoragePath,
+    this.selfieSignedUrl,
     this.status = WorkerAccountStatus.pendingProfile,
     this.isSelfieVerified = false,
     this.skills = const [],
@@ -112,6 +114,7 @@ class WorkerProfileModel {
           ? double.tryParse(json['longitude'].toString())
           : null,
       selfieStoragePath: json['selfie_storage_path'] as String?,
+      selfieSignedUrl: json['selfie_signed_url'] as String?,
       status: WorkerAccountStatus.fromString(json['status'] as String?),
       isSelfieVerified: json['is_selfie_verified'] as bool? ?? false,
       skills: parsedSkills,
@@ -136,6 +139,7 @@ class WorkerProfileModel {
     double? latitude,
     double? longitude,
     String? selfieStoragePath,
+    String? selfieSignedUrl,
     WorkerAccountStatus? status,
     bool? isSelfieVerified,
     List<WorkerSkillItem>? skills,
@@ -152,6 +156,7 @@ class WorkerProfileModel {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       selfieStoragePath: selfieStoragePath ?? this.selfieStoragePath,
+      selfieSignedUrl: selfieSignedUrl ?? this.selfieSignedUrl,
       status: status ?? this.status,
       isSelfieVerified: isSelfieVerified ?? this.isSelfieVerified,
       skills: skills ?? this.skills,

@@ -12,7 +12,7 @@ class AppStrings {
   // ==========================================
   // App General & Common Actions
   // ==========================================
-  String get appTitle => 'LaganStaff';
+  String get appTitle => 'Lagan Staff';
 
   String get loading => switch (language) {
         AppLanguage.hindi => 'लोड हो रहा है...',
@@ -69,9 +69,9 @@ class AppStrings {
       };
 
   String get appTagline => switch (language) {
-        AppLanguage.hindi => 'गाजीपुर इवेंट वर्कफोर्स नेटवर्क',
-        AppLanguage.hinglish => 'Ghazipur Event Workforce Network',
-        AppLanguage.english => 'Ghazipur Event Workforce Network',
+        AppLanguage.hindi => 'इवेंट वर्कफोर्स नेटवर्क',
+        AppLanguage.hinglish => 'Event Workforce Network',
+        AppLanguage.english => 'Event Workforce Network',
       };
 
   String get languageTitle => switch (language) {
@@ -160,6 +160,12 @@ class AppStrings {
         AppLanguage.english => 'Close',
       };
 
+  String get operationFailed => switch (language) {
+        AppLanguage.hindi => 'अनुरोध पूरा नहीं हुआ। फिर कोशिश करें।',
+        AppLanguage.hinglish => 'Request poori nahi hui. Phir koshish karein.',
+        AppLanguage.english => 'Could not complete the request. Please try again.',
+      };
+
   String get errorPrefix => switch (language) {
         AppLanguage.hindi => 'त्रुटि: ',
         AppLanguage.hinglish => 'Error: ',
@@ -182,27 +188,15 @@ class AppStrings {
       };
 
   String get sendOtpSubtitle => switch (language) {
-        AppLanguage.hindi => 'सत्यापन के लिए हम 6-अंकों का OTP भेजेंगे।',
-        AppLanguage.hinglish => 'Verification ke liye hum 6-digit OTP bhejenge.',
-        AppLanguage.english => 'We will send a 6-digit OTP for verification.',
+        AppLanguage.hindi => 'सत्यापन के लिए हम 4-अंकों का OTP भेजेंगे।',
+        AppLanguage.hinglish => 'Verification ke liye hum 4-digit OTP bhejenge.',
+        AppLanguage.english => 'We will send a 4-digit OTP for verification.',
       };
 
   String get sendOtpButton => switch (language) {
         AppLanguage.hindi => 'OTP प्राप्त करें',
         AppLanguage.hinglish => 'OTP Bhejein',
         AppLanguage.english => 'Send OTP',
-      };
-
-  String get testModeCardTitle => switch (language) {
-        AppLanguage.hindi => 'टेस्ट नंबर: 9876543210\n(OTP: 123456)',
-        AppLanguage.hinglish => 'Test Number: 9876543210\n(OTP: 123456)',
-        AppLanguage.english => 'Test Number: 9876543210\n(OTP: 123456)',
-      };
-
-  String get autoFillAndSend => switch (language) {
-        AppLanguage.hindi => 'ऑटो-भरें व भेजें',
-        AppLanguage.hinglish => 'Auto-fill & Bhejein',
-        AppLanguage.english => 'Auto-fill & Send',
       };
 
   String get loginTrustNote => switch (language) {
@@ -223,10 +217,10 @@ class AppStrings {
         AppLanguage.english => 'OTP Verification',
       };
 
-  String get enterSixDigitOtp => switch (language) {
-        AppLanguage.hindi => '6-अंकों का OTP दर्ज करें',
-        AppLanguage.hinglish => '6-Digit OTP Dalein',
-        AppLanguage.english => 'Enter 6-Digit OTP',
+  String get enterFourDigitOtp => switch (language) {
+        AppLanguage.hindi => '4-अंकों का OTP दर्ज करें',
+        AppLanguage.hinglish => '4-Digit OTP Dalein',
+        AppLanguage.english => 'Enter 4-Digit OTP',
       };
 
   String verificationCodeSentTo(String phone) => switch (language) {
@@ -263,6 +257,30 @@ class AppStrings {
         AppLanguage.hindi => 'मोबाइल नंबर बदलें',
         AppLanguage.hinglish => 'Phone Number Badlein',
         AppLanguage.english => 'Change Phone Number',
+      };
+
+  String get otpSendPrefix => switch (language) {
+        AppLanguage.hindi => 'हम आपको इस ',
+        AppLanguage.hinglish => 'Hum aapko is ',
+        AppLanguage.english => 'We will send you a one time password on\nthis ',
+      };
+
+  String get otpMobileHighlight => switch (language) {
+        AppLanguage.hindi => 'मोबाइल नंबर पर OTP भेजेंगे',
+        AppLanguage.hinglish => 'Mobile Number par OTP bhejenge',
+        AppLanguage.english => 'Mobile Number',
+      };
+
+  String get didNotReceiveOtpPrompt => switch (language) {
+        AppLanguage.hindi => 'OTP नहीं मिला ? ',
+        AppLanguage.hinglish => 'OTP nahi mila ? ',
+        AppLanguage.english => "Didn't receive OTP ? ",
+      };
+
+  String get submitOtpLabel => switch (language) {
+        AppLanguage.hindi => 'सबमिट करें',
+        AppLanguage.hinglish => 'Submit',
+        AppLanguage.english => 'Submit',
       };
 
   // ==========================================
@@ -454,11 +472,11 @@ class AppStrings {
   String verifiedMobileAndArea(String phone, String locality) =>
       switch (language) {
         AppLanguage.hindi =>
-          'सत्यापित मोबाइल: +91 $phone • कार्यक्षेत्र: $locality, गाजीपुर',
+          'सत्यापित मोबाइल: $phone\nकार्यक्षेत्र: $locality, गाजीपुर',
         AppLanguage.hinglish =>
-          'Verified Mobile: +91 $phone • Area: $locality, Ghazipur',
+          'Verified Mobile: $phone\nArea: $locality, Ghazipur',
         AppLanguage.english =>
-          'Verified Mobile: +91 $phone • Area: $locality, Ghazipur',
+          'Verified Mobile: $phone\nArea: $locality, Ghazipur',
       };
 
   String get checkingProfileStatus => switch (language) {
@@ -2976,4 +2994,118 @@ class AppStrings {
         AppLanguage.hinglish => 'Confirmed',
         AppLanguage.english => 'confirmed',
       };
+
+  String get cancelReasonLabel => switch (language) {
+        AppLanguage.hindi => 'रद्द करने का कारण',
+        AppLanguage.hinglish => 'Cancel karne ka reason',
+        AppLanguage.english => 'Cancellation Reason',
+      };
+
+  String get cancelReasonHint => switch (language) {
+        AppLanguage.hindi => 'उदा. कार्यक्रम स्थगित या तिथि परिवर्तित',
+        AppLanguage.hinglish => 'E.g. Event postponed or date changed',
+        AppLanguage.english => 'E.g. Event postponed or date changed',
+      };
+
+  String get yesCancelButton => switch (language) {
+        AppLanguage.hindi => 'हाँ, रद्द करें',
+        AppLanguage.hinglish => 'Yes, Cancel',
+        AppLanguage.english => 'Yes, Cancel',
+      };
+
+  String get jobCancelledSuccess => switch (language) {
+        AppLanguage.hindi => 'कार्य सफलतापूर्वक रद्द कर दिया गया।',
+        AppLanguage.hinglish => 'Job successfully cancel ho gaya.',
+        AppLanguage.english => 'Job cancelled successfully.',
+      };
+
+  String get venueNameLabel => switch (language) {
+        AppLanguage.hindi => 'स्थल / हॉल का नाम',
+        AppLanguage.hinglish => 'Venue / Hall Name',
+        AppLanguage.english => 'Venue / Hall Name',
+      };
+
+  String get reportingAddressLabel => switch (language) {
+        AppLanguage.hindi => 'रिपोर्टिंग का पता*',
+        AppLanguage.hinglish => 'Reporting Address*',
+        AppLanguage.english => 'Reporting Address*',
+      };
+
+  String get specialInstructionsFieldLabel => switch (language) {
+        AppLanguage.hindi => 'विशेष निर्देश / ड्रेस कोड',
+        AppLanguage.hinglish => 'Special Instructions / Dress Code',
+        AppLanguage.english => 'Special Instructions / Dress Code',
+      };
+
+  String get paymentInstructionsFieldLabel => switch (language) {
+        AppLanguage.hindi => 'भुगतान निर्देश',
+        AppLanguage.hinglish => 'Payment Instructions',
+        AppLanguage.english => 'Payment Instructions',
+      };
+
+  String workersNeededWithConfirmed(int needed, int confirmed) =>
+      switch (language) {
+        AppLanguage.hindi => '$needed कार्यकर्ता आवश्यक ($confirmed पुष्ट)',
+        AppLanguage.hinglish => '$needed workers needed ($confirmed confirmed)',
+        AppLanguage.english => '$needed workers needed ($confirmed confirmed)',
+      };
+
+  String get paymentInstructionsPrefix => switch (language) {
+        AppLanguage.hindi => 'भुगतान निर्देश: ',
+        AppLanguage.hinglish => 'Payment instructions: ',
+        AppLanguage.english => 'Payment instructions: ',
+      };
+
+  String get perksAndRequirementsTitle => switch (language) {
+        AppLanguage.hindi => 'सुविधाएं व निर्देश',
+        AppLanguage.hinglish => 'Perks & Instructions',
+        AppLanguage.english => 'Perks & Instructions',
+      };
+
+  String get cancellationReasonPrefix => switch (language) {
+        AppLanguage.hindi => 'कारण: ',
+        AppLanguage.hinglish => 'Reason: ',
+        AppLanguage.english => 'Reason: ',
+      };
+
+  String get yesWord => switch (language) {
+        AppLanguage.hindi => 'हाँ',
+        AppLanguage.hinglish => 'Yes',
+        AppLanguage.english => 'Yes',
+      };
+
+  String get noWord => switch (language) {
+        AppLanguage.hindi => 'नहीं',
+        AppLanguage.hinglish => 'No',
+        AppLanguage.english => 'No',
+      };
+
+  /// Splits seeded "English (हिन्दी)" or "हिन्दी (English)" strings so only the
+  /// active language portion is displayed when both scripts are present.
+  String localizeBilingual(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return trimmed;
+    final openIdx = trimmed.indexOf('(');
+    if (openIdx <= 0 || !trimmed.endsWith(')')) return trimmed;
+
+    final outside = trimmed.substring(0, openIdx).trim();
+    final inside = trimmed.substring(openIdx + 1, trimmed.length - 1).trim();
+    if (outside.isEmpty || inside.isEmpty) return trimmed;
+
+    final devanagari = RegExp(r'[\u0900-\u097F]');
+    final latin = RegExp(r'[A-Za-z]');
+    final outHasDeva = devanagari.hasMatch(outside);
+    final outHasLatin = latin.hasMatch(outside);
+    final inHasDeva = devanagari.hasMatch(inside);
+    final inHasLatin = latin.hasMatch(inside);
+
+    // Only split when one side is Hindi (Devanagari) and the other is English (Latin).
+    if (outHasDeva && !outHasLatin && inHasLatin && !inHasDeva) {
+      return language == AppLanguage.hindi ? outside : inside;
+    }
+    if (outHasLatin && !outHasDeva && inHasDeva && !inHasLatin) {
+      return language == AppLanguage.hindi ? inside : outside;
+    }
+    return trimmed;
+  }
 }

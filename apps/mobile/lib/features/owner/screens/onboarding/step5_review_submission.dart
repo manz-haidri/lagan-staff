@@ -181,7 +181,7 @@ class _Step5ReviewSubmissionState extends State<Step5ReviewSubmission> {
               _buildReviewRow(
                 strings.documentUploadTitle,
                 widget.state.uploadedDocuments.isEmpty
-                    ? (isHindi ? 'कोई नहीं (वैकल्पिक)' : 'None (Optional)')
+                    ? (isHindi ? 'कम से कम एक प्रमाण ज़रूरी है' : 'At least one proof is required')
                     : (isHindi
                         ? '${widget.state.uploadedDocuments.length} दस्तावेज़ संलग्न'
                         : '${widget.state.uploadedDocuments.length} documents attached'),
@@ -241,7 +241,7 @@ class _Step5ReviewSubmissionState extends State<Step5ReviewSubmission> {
           label: strings.submitOwnerApplication,
           icon: Icons.send_rounded,
           isLoading: widget.state.isSubmitting,
-          onPressed: _isDeclared && !widget.state.isSubmitting
+          onPressed: _isDeclared && widget.state.isStep4Valid && !widget.state.isSubmitting
               ? widget.onSubmit
               : null,
         ),

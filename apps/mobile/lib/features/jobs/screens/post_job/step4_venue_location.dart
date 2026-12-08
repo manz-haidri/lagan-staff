@@ -128,9 +128,14 @@ class _Step4VenueLocationState extends ConsumerState<Step4VenueLocation> {
               return ChoiceChip(
                 label: Text(loc),
                 selected: isSelected,
-                selectedColor: AppColors.primary.withValues(alpha: 0.15),
+                backgroundColor: AppColors.surfaceMuted,
+                selectedColor: AppColors.primaryTint,
+                side: BorderSide(
+                  color: isSelected ? AppColors.primary : AppColors.border,
+                  width: isSelected ? 1.5 : 1.0,
+                ),
                 labelStyle: TextStyle(
-                  color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                  color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 12,
                 ),

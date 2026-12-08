@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/widgets/app_cards.dart';
@@ -59,10 +60,11 @@ class Step2DateShift extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.primaryTint,
+                    borderRadius: AppDimensions.roundedSmall,
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
                   ),
-                  child: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
+                  child: const Icon(Icons.calendar_month_rounded, color: AppColors.primaryMid),
                 ),
                 AppSpacing.hMd,
                 Expanded(
@@ -75,12 +77,16 @@ class Step2DateShift extends ConsumerWidget {
                       ),
                       Text(
                         shiftDateStr,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: formState.shiftDate != null ? AppColors.primaryDark : AppColors.textPrimary,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppColors.textMuted),
+                const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppColors.primary),
               ],
             ),
           ),
@@ -112,11 +118,18 @@ class Step2DateShift extends ConsumerWidget {
                       AppSpacing.vXs,
                       Row(
                         children: [
-                          const Icon(Icons.schedule_rounded, size: 16, color: AppColors.primary),
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryTint,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(Icons.schedule_rounded, size: 15, color: AppColors.primaryMid),
+                          ),
                           AppSpacing.hXs,
                           Text(
                             formState.startTime.format(context),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primaryDark),
                           ),
                         ],
                       ),
@@ -149,11 +162,18 @@ class Step2DateShift extends ConsumerWidget {
                       AppSpacing.vXs,
                       Row(
                         children: [
-                          const Icon(Icons.schedule_rounded, size: 16, color: AppColors.primary),
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryTint,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(Icons.schedule_rounded, size: 15, color: AppColors.primaryMid),
+                          ),
                           AppSpacing.hXs,
                           Text(
                             formState.endTime.format(context),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primaryDark),
                           ),
                         ],
                       ),

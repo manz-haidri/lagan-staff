@@ -128,7 +128,7 @@ export default function AdminBusinessVerificationsQueuePage() {
 
         <Link
           href="/admin/businesses"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
         >
           <Building2 className="h-3.5 w-3.5 text-slate-500" />
           <span>All Businesses Directory</span>
@@ -187,13 +187,13 @@ export default function AdminBusinessVerificationsQueuePage() {
             placeholder="Search business name, locality..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-1.5 text-xs focus:border-[#F37021] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Verification Queue List */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[#EAE5DC] bg-white shadow-xs">
         {loading ? (
           <div className="p-12 text-center text-xs text-slate-500">Loading verification queue...</div>
         ) : filtered.length === 0 ? (
@@ -207,7 +207,7 @@ export default function AdminBusinessVerificationsQueuePage() {
             {filtered.map((biz) => (
               <div
                 key={biz.id}
-                className="p-5 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="p-5 hover:bg-[#FAF6F0] transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
@@ -248,7 +248,7 @@ export default function AdminBusinessVerificationsQueuePage() {
                 <div className="flex items-center gap-2 self-end sm:self-center">
                   <Link
                     href={`/admin/businesses/${biz.id}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     <span>Dossier</span>
@@ -256,7 +256,7 @@ export default function AdminBusinessVerificationsQueuePage() {
 
                   {biz.verification_status !== 'verified' && (
                     <button
-                      disabled={actionInProgress === biz.id}
+                      disabled={actionInProgress === biz.id || !biz.documents?.length}
                       onClick={() => handleQuickApprove(biz.id)}
                       className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50"
                     >

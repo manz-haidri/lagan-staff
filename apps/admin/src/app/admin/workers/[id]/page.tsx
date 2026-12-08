@@ -55,7 +55,7 @@ export default function AdminWorkerDetailPage() {
     if (!worker) return;
     setActionLoading(true);
     setFeedback(null);
-    const res = await reviewWorker(worker.id, newStatus, 'Reviewed by administrator');
+    const res = await reviewWorker(worker.id, newStatus, worker.selfie_url ?? null, 'Reviewed by administrator');
     if (res.success) {
       setWorker({ ...worker, review_status: newStatus });
       setFeedback({ type: 'success', text: `Review status updated to "${newStatus}".` });
@@ -106,11 +106,11 @@ export default function AdminWorkerDetailPage() {
   if (!worker) {
     return (
       <AdminShell>
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <div className="rounded-xl border border-[#EAE5DC] bg-white p-8 text-center">
           <p className="text-sm font-semibold text-slate-700">Worker record not found.</p>
           <Link
             href="/admin/workers"
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4550C]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Workers Directory
           </Link>
@@ -144,7 +144,7 @@ export default function AdminWorkerDetailPage() {
       )}
 
       {/* Main Profile Header */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {signedSelfieUrl ? (
@@ -197,8 +197,8 @@ export default function AdminWorkerDetailPage() {
 
             <button
               onClick={() => handleReview('reviewed')}
-              disabled={actionLoading || worker.review_status === 'reviewed'}
-              className="rounded-lg bg-indigo-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-50 shadow-xs"
+              disabled={actionLoading || !signedSelfieUrl || worker.review_status === 'reviewed'}
+              className="rounded-lg bg-[#232323] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#343434] disabled:opacity-50 shadow-xs"
             >
               Mark Reviewed
             </button>
@@ -252,7 +252,7 @@ export default function AdminWorkerDetailPage() {
       </div>
 
       {/* Skills Section */}
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-6 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs">
         <h2 className="text-sm font-bold text-slate-900">Registered Skills & Categories</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Job opportunities matching these skills will be visible in the worker&apos;s mobile application.
@@ -263,7 +263,7 @@ export default function AdminWorkerDetailPage() {
             worker.skills.map((skill, idx) => (
               <span
                 key={idx}
-                className="rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-1.5 text-xs font-medium text-indigo-900"
+                className="rounded-lg bg-[#FFF3E8] border border-[#F3DFCE] px-3 py-1.5 text-xs font-medium text-[#1F1F1F]"
               >
                 {skill}
               </span>
@@ -275,7 +275,7 @@ export default function AdminWorkerDetailPage() {
       </div>
 
       {/* Verification Selfie Inspection */}
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-6 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2">
           <Camera className="h-4 w-4 text-slate-500" />
           <h2 className="text-sm font-bold text-slate-900">Onboarding Selfie (Identity Inspection)</h2>
@@ -315,7 +315,7 @@ export default function AdminWorkerDetailPage() {
               onChange={(e) => setSuspendReason(e.target.value)}
               placeholder="e.g. Consecutive no-shows reported by Banquet owners..."
               rows={3}
-              className="mt-3 w-full rounded-lg border border-slate-300 p-2.5 text-xs focus:border-indigo-600 focus:outline-none"
+              className="mt-3 w-full rounded-lg border border-slate-300 p-2.5 text-xs focus:border-[#F37021] focus:outline-none"
             />
 
             <div className="mt-4 flex justify-end gap-2">

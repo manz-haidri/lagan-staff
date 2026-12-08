@@ -8,10 +8,46 @@ final jobRepositoryProvider = Provider<JobRepository>((ref) {
   return JobRepository(Supabase.instance.client);
 });
 
+typedef JobApplicant = ({
+  String id,
+  String name,
+  String? bookingStatus,
+  String? phone,
+  String? locality,
+});
+
 class JobRepository {
   final SupabaseClient _supabase;
 
   JobRepository(this._supabase);
+
+  Future<void> applyForJob(String id) async {
+    await _supabase.rpc('submit_job_application', params: {'p_job_id': id});
+  }
+
+  Future<bool> hasApplied(String id) async =>
+      await _supabase.rpc('has_applied_for_job', params: {'p_job_id': id}) as bool;
+
+  Future<List<JobApplicant>> applicants(String id) async {
+    final rows = await _supabase.rpc('get_job_applicants', params: {'p_job_id': id}) as List;
+    return rows.map((row) {
+      final map = Map<String, dynamic>.from(row as Map);
+      final rawName = (map['worker_name'] as String?)?.trim();
+      return (
+        id: map['worker_profile_id'] as String,
+        name: (rawName != null && rawName.isNotEmpty) ? rawName : 'Worker',
+        bookingStatus: map['booking_status'] as String?,
+        phone: (map['worker_phone'] as String?)?.trim(),
+        locality: (map['worker_locality'] as String?)?.trim(),
+      );
+    }).toList();
+  }
+
+  Future<void> confirmApplicant(String jobId, String workerId) async {
+    await _supabase.rpc('confirm_job_applicant', params: {
+      'p_job_id': jobId, 'p_worker_profile_id': workerId,
+    });
+  }
 
   /// Fetch all worker categories
   Future<List<CategoryModel>> fetchCategories() async {
@@ -368,32 +404,16 @@ class JobRepository {
     }
   }
 
-  /// Get single job details with linked skills
+  /// Get single job details with linked skills in a single query
   Future<JobModel> getJobDetail(String jobId) async {
     try {
       final res = await _supabase
           .from('jobs')
-          .select('*, categories(name), businesses(name, locality, business_type)')
+          .select('*, categories(name), businesses(name, locality, business_type), job_skills(skills(id, category_id, name))')
           .eq('id', jobId)
           .single();
 
-      // Fetch linked skills
-      final skillsRes = await _supabase
-          .from('job_skills')
-          .select('skills(id, category_id, name)')
-          .eq('job_id', jobId);
-
-      final List<dynamic> skillsData = [];
-      for (var row in (skillsRes as List)) {
-        if (row['skills'] != null) {
-          skillsData.add(row['skills']);
-        }
-      }
-
-      final Map<String, dynamic> fullData = Map<String, dynamic>.from(res);
-      fullData['skills'] = skillsData;
-
-      return JobModel.fromJson(fullData);
+      return JobModel.fromJson(Map<String, dynamic>.from(res));
     } catch (e) {
       throw Exception('कार्य विवरण लोड करने में विफल: $e');
     }

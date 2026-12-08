@@ -132,7 +132,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
           <p className="mt-1 text-xs text-slate-500">The business ID does not exist in LaganStaff registry.</p>
           <Link
             href="/admin/businesses"
-            className="mt-4 inline-flex items-center gap-1 rounded-lg bg-indigo-900 px-3.5 py-1.5 text-xs text-white"
+            className="mt-4 inline-flex items-center gap-1 rounded-lg bg-[#232323] px-3.5 py-1.5 text-xs text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Businesses
           </Link>
@@ -148,7 +148,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
         <div className="flex items-center gap-3">
           <Link
             href="/admin/businesses"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DAD0] bg-white text-slate-600 hover:bg-slate-50"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -167,7 +167,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
         <div className="flex flex-wrap items-center gap-2">
           {business.verification_status === 'pending' && (
             <button
-              disabled={actionInProgress}
+              disabled={actionInProgress || !business.documents?.length}
               onClick={() => handleAction('mark_under_review')}
               className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
             >
@@ -178,7 +178,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
 
           {business.verification_status !== 'verified' && (
             <button
-              disabled={actionInProgress}
+              disabled={actionInProgress || !business.documents?.length}
               onClick={() => handleAction('approve')}
               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50"
             >
@@ -211,7 +211,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
 
           {business.verification_status === 'suspended' && (
             <button
-              disabled={actionInProgress}
+              disabled={actionInProgress || !business.documents?.length}
               onClick={() => handleAction('reactivate')}
               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 shadow-xs"
             >
@@ -242,9 +242,9 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
         {/* Left Column (2 Cols): Details & Location */}
         <div className="space-y-6 lg:col-span-2">
           {/* Card 1: Core Details */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-indigo-700" />
+              <Building2 className="h-4 w-4 text-[#D4550C]" />
               Business Profile & Contact Details
             </h2>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
@@ -298,9 +298,9 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
           </div>
 
           {/* Card 2: Location & Address */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-indigo-700" />
+              <MapPin className="h-4 w-4 text-[#D4550C]" />
               Venue & Commercial Location
             </h2>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
@@ -339,7 +339,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
                     href={`https://maps.google.com/?q=${business.latitude},${business.longitude}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-indigo-700 font-semibold hover:underline"
+                    className="inline-flex items-center gap-1 text-[#D4550C] font-semibold hover:underline"
                   >
                     <span>View on Google Maps</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -353,10 +353,10 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
         {/* Right Column: Submitted Documents & Audit Logs */}
         <div className="space-y-6">
           {/* Attached Proofs */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-slate-900 flex items-center justify-between">
               <span className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-indigo-700" />
+                <FileText className="h-4 w-4 text-[#D4550C]" />
                 Submitted Proofs ({business.documents?.length || 0})
               </span>
             </h2>
@@ -364,7 +364,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
             <div className="mt-4 space-y-2.5">
               {!business.documents || business.documents.length === 0 ? (
                 <div className="rounded-lg bg-slate-50 p-4 text-center text-xs text-slate-400">
-                  No documents attached (Optional for MVP).
+                  No proof attached. The owner must upload a business proof before approval.
                 </div>
               ) : (
                 business.documents.map((doc) => (
@@ -382,7 +382,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
                     </div>
                     <button
                       onClick={() => handleOpenDoc(doc.storage_path)}
-                      className="inline-flex items-center gap-1 rounded-md bg-white border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 shadow-2xs hover:bg-slate-50"
+                      className="inline-flex items-center gap-1 rounded-md bg-white border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-[#D4550C] shadow-2xs hover:bg-slate-50"
                     >
                       <Download className="h-3 w-3" />
                       View
@@ -394,9 +394,9 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
           </div>
 
           {/* Audit Trail */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Clock className="h-4 w-4 text-indigo-700" />
+              <Clock className="h-4 w-4 text-[#D4550C]" />
               Verification Timeline
             </h2>
 
@@ -422,7 +422,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
               )}
 
               {auditLogs.map((log) => (
-                <div key={log.id} className="flex items-start gap-2 border-l-2 border-indigo-600 pl-3">
+                <div key={log.id} className="flex items-start gap-2 border-l-2 border-[#F37021] pl-3">
                   <div>
                     <div className="font-semibold text-slate-800">
                       Action: {log.action_type.toUpperCase()}

@@ -112,11 +112,19 @@ serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405 });
   }
 
+  const secret = Deno.env.get("SCHEDULER_SECRET");
+  if (!secret || req.headers.get("x-scheduler-secret") !== secret) {
+    return new Response("Forbidden", { status: 403 });
+  }
+
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
   try {
+    const { data: acquired, error: gateError } = await supabase.rpc("begin_scheduler_run", { p_job: "dispatch-notifications" });
+    if (gateError) return new Response("Scheduler unavailable", { status: 503 });
+    if (!acquired) return new Response("Too many requests", { status: 429, headers: { "Retry-After": "10" } });
     // 1. Claim pending outbox batch atomically
     const { data: batch, error: claimError } = await supabase.rpc("claim_pending_outbox_batch", {
       p_batch_size: 50,
@@ -124,7 +132,7 @@ serve(async (req: Request) => {
 
     if (claimError) {
       console.error("[Dispatch] Claim outbox error:", claimError);
-      return new Response(JSON.stringify({ success: false, error: claimError.message }), { status: 500 });
+      return new Response(JSON.stringify({ success: false, error: "Job failed" }), { status: 500 });
     }
 
     const items: OutboxBatchItem[] = (batch || []) as OutboxBatchItem[];
@@ -172,22 +180,14 @@ serve(async (req: Request) => {
         continue;
       }
 
-      // If FCM service account is not yet configured in environment (preview/dry-run)
       if (!fcmConfigured) {
-        for (const dev of activeDevices) {
-          deviceResults.push({
-            device_id: dev.device_id,
-            attempt_status: "accepted",
-            fcm_message_id: `demo-fcm-mock-${Date.now()}`,
-          });
-        }
         await supabase.rpc("record_outbox_result", {
           p_outbox_id: item.outbox_id,
-          p_status: "sent",
-          p_error: null,
-          p_device_results: deviceResults,
+          p_status: "retry_scheduled",
+          p_error: "Push delivery unavailable",
+          p_device_results: [],
         });
-        successCount++;
+        failedCount++;
         continue;
       }
 
@@ -310,7 +310,7 @@ serve(async (req: Request) => {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[Dispatch] Fatal runner error:", msg);
-    return new Response(JSON.stringify({ success: false, error: msg }), {
+    return new Response(JSON.stringify({ success: false, error: "Job failed" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

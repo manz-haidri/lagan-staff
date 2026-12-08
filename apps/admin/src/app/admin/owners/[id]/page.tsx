@@ -42,11 +42,11 @@ export default function AdminOwnerDetailPage() {
   if (!owner) {
     return (
       <AdminShell>
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <div className="rounded-xl border border-[#EAE5DC] bg-white p-8 text-center">
           <p className="text-sm font-semibold text-slate-700">Owner profile not found.</p>
           <Link
             href="/admin/owners"
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4550C]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Owners Directory
           </Link>
@@ -67,7 +67,7 @@ export default function AdminOwnerDetailPage() {
       </div>
 
       {/* Profile Card */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-4 rounded-xl border border-[#EAE5DC] bg-white p-6 shadow-xs">
         <div className="flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500 border border-slate-200">
             <User className="h-7 w-7" />
@@ -112,7 +112,7 @@ export default function AdminOwnerDetailPage() {
             owner.businesses.map((b) => (
               <div
                 key={b.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between"
+                className="rounded-xl border border-[#EAE5DC] bg-white p-5 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -139,7 +139,7 @@ export default function AdminOwnerDetailPage() {
                 <div className="mt-5 pt-3 border-t border-slate-100 flex justify-end">
                   <Link
                     href={`/admin/businesses/${b.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-900 hover:text-indigo-700"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F1F1F] hover:text-[#D4550C]"
                   >
                     <span>View Business Dossier</span>
                     <ArrowRight className="h-3 w-3" />
@@ -148,7 +148,7 @@ export default function AdminOwnerDetailPage() {
               </div>
             ))
           ) : (
-            <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+            <div className="col-span-2 rounded-xl border border-[#EAE5DC] bg-white p-8 text-center text-xs text-slate-500">
               No business records found for this owner.
             </div>
           )}

@@ -292,7 +292,7 @@ class WorkerOnboardingNotifier extends Notifier<WorkerOnboardingState> {
       debugPrint('[WorkerOnboardingNotifier] Error submitting onboarding: $e');
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: 'पंजीकरण पूरा नहीं हो सका: $e',
+        errorMessage: 'पंजीकरण पूरा नहीं हो सका:.',
       );
       return false;
     }

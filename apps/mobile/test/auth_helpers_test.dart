@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lagan_staff/core/localization/app_strings.dart';
 import 'package:lagan_staff/core/utils/auth_helpers.dart';
 import 'package:lagan_staff/features/auth/models/user_profile.dart';
 
@@ -23,12 +24,12 @@ void main() {
       expect(AuthHelpers.isValidIndianPhone('98765432100'), isFalse); // Too long
     });
 
-    test('Validates 6-digit SMS OTP correctly', () {
-      expect(AuthHelpers.isValidSixDigitOtp('123456'), isTrue);
-      expect(AuthHelpers.isValidSixDigitOtp('000000'), isTrue);
-      expect(AuthHelpers.isValidSixDigitOtp('12345'), isFalse); // 5 digits
-      expect(AuthHelpers.isValidSixDigitOtp('1234567'), isFalse); // 7 digits
-      expect(AuthHelpers.isValidSixDigitOtp('12345a'), isFalse); // Non-numeric
+    test('Validates 4-digit SMS OTP correctly', () {
+      expect(AuthHelpers.isValidFourDigitOtp('1234'), isTrue);
+      expect(AuthHelpers.isValidFourDigitOtp('0000'), isTrue);
+      expect(AuthHelpers.isValidFourDigitOtp('123'), isFalse); // 3 digits
+      expect(AuthHelpers.isValidFourDigitOtp('12345'), isFalse); // 5 digits
+      expect(AuthHelpers.isValidFourDigitOtp('123a'), isFalse); // Non-numeric
     });
 
     test('Validates 4-digit PINs correctly', () {
@@ -40,7 +41,14 @@ void main() {
 
     test('Extracts display phone number cleanly', () {
       expect(AuthHelpers.extractPhoneDisplay('+919876543210'), '9876543210');
+      expect(AuthHelpers.extractPhoneDisplay('917052417101'), '7052417101');
+      expect(AuthHelpers.extractPhoneDisplay('+91 917052417101'), '7052417101');
       expect(AuthHelpers.extractPhoneDisplay('9876543210@laganstaff.in'), '9876543210');
+      expect(AuthHelpers.extractPhoneDisplay('917052417101@laganstaff.in'), '7052417101');
+      expect(
+        AppStrings(AppLanguage.english).verifiedMobileAndArea('7052417101', 'Jangipur'),
+        'Verified Mobile: 7052417101\nArea: Jangipur, Ghazipur',
+      );
     });
   });
 

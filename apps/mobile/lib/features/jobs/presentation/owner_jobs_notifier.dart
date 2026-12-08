@@ -31,3 +31,11 @@ final jobDetailProvider = FutureProvider.family<JobModel, String>(
     return repo.getJobDetail(jobId);
   },
 );
+
+final appliedProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, id) => ref.watch(jobRepositoryProvider).hasApplied(id),
+);
+
+final applicantsProvider = FutureProvider.autoDispose.family<List<JobApplicant>, String>(
+  (ref, id) => ref.watch(jobRepositoryProvider).applicants(id),
+);

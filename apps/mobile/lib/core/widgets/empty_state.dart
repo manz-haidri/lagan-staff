@@ -28,15 +28,26 @@ class EmptyStateWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.limeGlow.withValues(alpha: 0.55),
+                    AppColors.surfaceMuted,
+                  ],
+                ),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.18),
+                  width: 1.5,
+                ),
               ),
               child: Icon(
                 icon,
-                size: 48,
-                color: AppColors.textMuted,
+                size: 46,
+                color: AppColors.primaryMid,
               ),
             ),
             AppSpacing.vLg,

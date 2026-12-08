@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/widgets/app_buttons.dart';
@@ -57,8 +58,8 @@ class Step6ReviewSubmit extends ConsumerWidget {
 
           // Notice banner regarding First-Job Approval vs Auto-Publish
           AppCard(
-            borderColor: AppColors.info,
-            backgroundColor: AppColors.info.withValues(alpha: 0.08),
+            borderColor: AppColors.accentBlue.withValues(alpha: 0.35),
+            backgroundColor: AppColors.accentBlueLight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -95,12 +96,20 @@ class Step6ReviewSubmit extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Title & Category
-                Text(
-                  categoryTitle,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTint,
+                    borderRadius: AppDimensions.roundedPill,
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
+                  ),
+                  child: Text(
+                    categoryTitle,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primaryDark,
+                    ),
                   ),
                 ),
                 AppSpacing.vXs,
@@ -286,8 +295,15 @@ class Step6ReviewSubmit extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.textMuted),
-        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 15, color: AppColors.primaryMid),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

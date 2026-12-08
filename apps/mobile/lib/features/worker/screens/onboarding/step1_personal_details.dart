@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/utils/auth_helpers.dart';
 import '../../../../core/widgets/app_cards.dart';
 import '../../../../core/widgets/app_text_fields.dart';
 import '../../presentation/worker_onboarding_notifier.dart';
@@ -104,8 +105,8 @@ class _Step1PersonalDetailsState extends State<Step1PersonalDetails> {
                     AppSpacing.vXs,
                     Text(
                       widget.state.phone.isNotEmpty
-                          ? '+91 ${widget.state.phone}'
-                          : '+91 XXXXXXXXXX',
+                          ? AuthHelpers.extractPhoneDisplay(widget.state.phone)
+                          : 'XXXXXXXXXX',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

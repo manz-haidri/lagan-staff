@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/utils/auth_helpers.dart';
+import '../../../../core/widgets/app_atmosphere.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../auth/presentation/auth_notifier.dart';
@@ -230,15 +231,15 @@ class _WorkerOnboardingScreenState
           title: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              strings.onboardingStepProgress(state.currentStep + 1, 5, stepLabels[state.currentStep]),
+              stepLabels[state.currentStep],
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
           ),
           actions: const [
             LanguageSelectorButton(),
           ],
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
+          leading: AppCircleIconButton(
+            icon: Icons.arrow_back_rounded,
             tooltip: strings.previous,
             onPressed: () {
               if (state.currentStep > 0) {
@@ -262,8 +263,9 @@ class _WorkerOnboardingScreenState
           ),
         ),
       ),
-      body: SafeArea(
-        child: Column(
+      body: AppAuraBackdrop(
+        child: SafeArea(
+          child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
@@ -311,6 +313,7 @@ class _WorkerOnboardingScreenState
               ),
           ],
         ),
+      ),
       ),
     ),
     );

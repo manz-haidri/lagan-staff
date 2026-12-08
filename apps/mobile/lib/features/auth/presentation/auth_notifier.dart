@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/utils/auth_helpers.dart';
@@ -29,7 +28,7 @@ class AuthNotifier extends Notifier<AuthUiState> {
     state = state.copyWith(clearError: true);
   }
 
-  /// Sends a 6-digit SMS OTP to a 10-digit Indian mobile number
+  /// Sends a 4-digit SMS OTP to a 10-digit Indian mobile number
   Future<bool> sendOtp(String rawPhone) async {
     final repository = ref.read(authRepositoryProvider);
 
@@ -47,23 +46,27 @@ class AuthNotifier extends Notifier<AuthUiState> {
       status: AuthStatus.loading,
       phone: e164Phone,
       clearError: true,
+      clearChallenge: true,
     );
 
     try {
-      await repository.signInWithOtp(e164Phone);
+      final result = await repository.signInWithOtp(e164Phone);
 
       state = state.copyWith(
         status: AuthStatus.otpSent,
         phone: e164Phone,
-        resendCooldownSeconds: 60,
+        verificationId: result.verificationId,
+        otpChallengeToken: result.challengeToken,
+        resendCooldownSeconds: result.timeoutSeconds > 0 ? result.timeoutSeconds : 60,
         clearError: true,
       );
 
       _startCooldownTimer();
       return true;
     } on AuthException catch (e) {
-      debugPrint('[AuthNotifier] sendOtp AuthException: ${e.message}');
-      String userMessage = e.message;
+      String userMessage = e.message.isNotEmpty
+          ? e.message
+          : 'Unable to send SMS. Please try again.';
       if (e.message.toLowerCase().contains('rate') || e.message.toLowerCase().contains('limit')) {
         userMessage = 'Too many attempts. Please try again in 1 minute.';
       }
@@ -74,7 +77,6 @@ class AuthNotifier extends Notifier<AuthUiState> {
       );
       return false;
     } catch (e) {
-      debugPrint('[AuthNotifier] sendOtp unexpected error: $e');
       state = state.copyWith(
         status: AuthStatus.error,
         errorMessage: 'Connection error: Please check your internet connection.',
@@ -83,10 +85,12 @@ class AuthNotifier extends Notifier<AuthUiState> {
     }
   }
 
-  /// Verifies the 6-digit SMS OTP
+  /// Verifies the 4-digit SMS OTP
   Future<bool> verifyOtp(String otpToken) async {
     final repository = ref.read(authRepositoryProvider);
     final phone = state.phone;
+    final verificationId = state.verificationId;
+    final challengeToken = state.otpChallengeToken;
 
     if (phone == null || phone.isEmpty) {
       state = state.copyWith(
@@ -96,10 +100,21 @@ class AuthNotifier extends Notifier<AuthUiState> {
       return false;
     }
 
-    if (!AuthHelpers.isValidSixDigitOtp(otpToken)) {
+    if (verificationId == null ||
+        verificationId.isEmpty ||
+        challengeToken == null ||
+        challengeToken.isEmpty) {
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: 'Please enter a valid 6-digit OTP (e.g. 123456).',
+        errorMessage: 'OTP session expired. Please click Resend.',
+      );
+      return false;
+    }
+
+    if (!AuthHelpers.isValidFourDigitOtp(otpToken)) {
+      state = state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: 'Please enter a valid 4-digit OTP.',
       );
       return false;
     }
@@ -110,6 +125,8 @@ class AuthNotifier extends Notifier<AuthUiState> {
       final response = await repository.verifyOtp(
         e164Phone: phone,
         otpToken: otpToken,
+        verificationId: verificationId,
+        challengeToken: challengeToken,
       );
 
       if (response.user != null) {
@@ -120,6 +137,7 @@ class AuthNotifier extends Notifier<AuthUiState> {
           status: AuthStatus.authenticated,
           userProfile: profile ?? UserProfile(id: response.user!.id, phone: phone),
           clearError: true,
+          clearChallenge: true,
         );
         return true;
       }
@@ -130,8 +148,9 @@ class AuthNotifier extends Notifier<AuthUiState> {
       );
       return false;
     } on AuthException catch (e) {
-      debugPrint('[AuthNotifier] verifyOtp AuthException: ${e.message}');
-      String userMessage = 'Invalid or expired OTP. (Test Mode: 123456)';
+      String userMessage = e.message.isNotEmpty
+          ? e.message
+          : 'Invalid or expired OTP.';
       if (e.message.toLowerCase().contains('expired')) {
         userMessage = 'OTP has expired. Please click Resend.';
       }
@@ -144,7 +163,7 @@ class AuthNotifier extends Notifier<AuthUiState> {
     } catch (e) {
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: 'Verification error: Please enter 123456.',
+        errorMessage: 'Verification failed. Request a new code.',
       );
       return false;
     }
@@ -190,18 +209,10 @@ class AuthNotifier extends Notifier<AuthUiState> {
         clearError: true,
       );
       return true;
-    } on AuthException catch (e) {
-      debugPrint('[AuthNotifier] assignInitialRole AuthException: ${e.message}');
-      state = state.copyWith(
-        status: AuthStatus.error,
-        errorMessage: e.message,
-      );
-      return false;
     } catch (e) {
-      debugPrint('[AuthNotifier] assignInitialRole unexpected error: $e');
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: 'Failed to assign role: $e',
+        errorMessage: 'Could not assign role. Please try again.',
       );
       return false;
     }
@@ -225,7 +236,6 @@ class AuthNotifier extends Notifier<AuthUiState> {
               ),
         );
       } catch (e) {
-        debugPrint('[AuthNotifier] Session restore profile fetch failed: $e');
         state = state.copyWith(
           status: AuthStatus.authenticated,
           phone: session.user.phone ?? session.user.email ?? '',

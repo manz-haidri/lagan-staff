@@ -12,6 +12,7 @@ import '../features/auth/presentation/auth_notifier.dart';
 import '../features/auth/presentation/auth_state.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_verification_screen.dart';
+import '../features/jobs/models/job_model.dart';
 import '../features/jobs/screens/owner_jobs/owner_job_detail_screen.dart';
 import '../features/jobs/screens/owner_jobs/owner_jobs_list_screen.dart';
 import '../features/jobs/screens/post_job/post_job_wizard_screen.dart';
@@ -145,7 +146,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/worker/jobs/:id',
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '';
-          return WorkerJobDetailScreen(jobId: id);
+          final extra = state.extra;
+          return WorkerJobDetailScreen(
+            jobId: id,
+            initialJob: extra is JobModel ? extra : null,
+          );
         },
       ),
       GoRoute(
@@ -186,7 +191,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/jobs/detail/:id',
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '';
-          return OwnerJobDetailScreen(jobId: id);
+          final extra = state.extra;
+          return OwnerJobDetailScreen(
+            jobId: id,
+            initialJob: extra is JobModel ? extra : null,
+          );
         },
       ),
       GoRoute(

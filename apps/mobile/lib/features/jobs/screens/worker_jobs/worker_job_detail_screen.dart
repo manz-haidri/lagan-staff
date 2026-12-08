@@ -1,41 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/widgets/app_atmosphere.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_cards.dart';
 import '../../../../core/widgets/app_loaders.dart';
 import '../../models/job_model.dart';
+import '../../data/job_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../../presentation/owner_jobs_notifier.dart';
 
 class WorkerJobDetailScreen extends ConsumerWidget {
   final String jobId;
+  final JobModel? initialJob;
 
-  const WorkerJobDetailScreen({super.key, required this.jobId});
+  const WorkerJobDetailScreen({super.key, required this.jobId, this.initialJob});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(stringsProvider);
     final jobAsync = ref.watch(jobDetailProvider(jobId));
+    // Fetch application status in parallel instead of waiting for jobDetailProvider.
+    ref.watch(appliedProvider(jobId));
+    final displayJob = jobAsync.asData?.value ?? initialJob;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(strings.jobDetailsTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+        leading: context.canPop()
+            ? AppCircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: strings.back,
+                onPressed: () => context.pop(),
+              )
+            : null,
+        title: Text(strings.jobDetailsTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           const LanguageSelectorButton(),
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+          AppCircleIconButton(
+            icon: Icons.refresh_rounded,
             tooltip: strings.refresh,
-            onPressed: () => ref.invalidate(jobDetailProvider(jobId)),
+            onPressed: () {
+              ref.invalidate(jobDetailProvider(jobId));
+              ref.invalidate(appliedProvider(jobId));
+            },
           ),
+          const SizedBox(width: 4),
         ],
       ),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
+          border: const Border(top: BorderSide(color: AppColors.border)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -53,13 +74,11 @@ class WorkerJobDetailScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(strings.perShiftLabel, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                    jobAsync.when(
-                      data: (job) => Text(
-                        '₹${job.wageAmount.toStringAsFixed(0)}',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.success),
-                      ),
-                      loading: () => const Text('...'),
-                      error: (_, _) => const Text('-'),
+                    Text(
+                      displayJob != null
+                          ? '₹${displayJob.wageAmount.toStringAsFixed(0)}'
+                          : (jobAsync.hasError ? '-' : '...'),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.success),
                     ),
                   ],
                 ),
@@ -67,58 +86,20 @@ class WorkerJobDetailScreen extends ConsumerWidget {
               AppSpacing.hMd,
               Expanded(
                 flex: 2,
-                child: jobAsync.when(
-                  data: (job) {
-                    if (job.isExpired) {
-                      return AppSecondaryButton(
-                        label: strings.shiftExpired,
-                        icon: Icons.history_toggle_off_rounded,
-                        onPressed: null,
-                      );
-                    }
-
-                    return AppPrimaryButton(
-                      label: strings.applyNow,
-                      icon: Icons.send_rounded,
-                      onPressed: () {
-                        showDialog(
-                          context: context,
-                          builder: (dlgCtx) => AlertDialog(
-                            title: Text(
-                              strings.language == AppLanguage.hindi
-                                  ? 'कार्यकर्ता आवेदन (Phase 7)'
-                                  : 'Worker Application (Phase 7)',
-                              style: const TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            content: Text(
-                              strings.language == AppLanguage.hindi
-                                  ? 'कार्यकर्ता आवेदन, ऑन-साइट उपस्थिति सत्यापन (4-अंकीय चेक-इन कोड) एवं बुकिंग स्वीकृति प्रणाली सक्रिय है।'
-                                  : 'Worker shift booking and attendance PIN check-in are active.',
-                              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(dlgCtx),
-                                child: Text(strings.ok),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, _) => const SizedBox.shrink(),
-                ),
+                child: displayJob != null
+                    ? _ApplyButton(key: ValueKey(displayJob.id), job: displayJob, strings: strings)
+                    : const SizedBox(height: AppDimensions.buttonHeight),
               ),
             ],
           ),
         ),
       ),
-      body: jobAsync.when(
-        data: (job) => _buildJobBody(context, job, strings),
-        loading: () => Center(child: AppLoader(message: strings.loadingProfile)),
-        error: (e, _) => Center(child: Text('${strings.errorPrefix}$e')),
+      body: AppAuraBackdrop(
+        child: displayJob != null
+            ? _buildJobBody(context, displayJob, strings)
+            : (jobAsync.hasError
+                ? Center(child: Text(strings.operationFailed))
+                : Center(child: AppLoader(message: strings.loading))),
       ),
     );
   }
@@ -137,15 +118,22 @@ class WorkerJobDetailScreen extends ConsumerWidget {
 
           // Business Identity Card (Verified Organizer)
           AppCard(
-            backgroundColor: AppColors.primary.withValues(alpha: 0.05),
-            borderColor: AppColors.primary.withValues(alpha: 0.2),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.primaryTint,
+                AppColors.surface,
+              ],
+            ),
+            borderColor: AppColors.primary.withValues(alpha: 0.25),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.business_rounded, color: Colors.white, size: 24),
                 ),
@@ -179,27 +167,21 @@ class WorkerJobDetailScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      job.categoryName,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-                    ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: job.isExpired
-                            ? AppColors.textMuted.withValues(alpha: 0.15)
-                            : AppColors.success.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
+                        color: AppColors.primaryTint,
+                        borderRadius: AppDimensions.roundedPill,
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.22)),
                       ),
                       child: Text(
-                        job.availabilityStatusLabelFor(strings.language),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: job.isExpired ? AppColors.textMuted : AppColors.success,
-                        ),
+                        job.categoryName,
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
                       ),
                     ),
+                    job.isExpired
+                        ? AppBadge.neutral(label: job.availabilityStatusLabelFor(strings.language))
+                        : AppBadge.success(label: job.availabilityStatusLabelFor(strings.language)),
                   ],
                 ),
                 AppSpacing.vXs,
@@ -220,7 +202,7 @@ class WorkerJobDetailScreen extends ConsumerWidget {
                 _buildRow(
                   icon: Icons.calendar_today_rounded,
                   label: isHindi ? 'तारीख व शिफ्ट' : 'Date & Shift',
-                  value: '${job.shiftDate} • ${job.formattedShiftTime}',
+                  value: '${job.shiftDate} • ${job.formattedShiftTimeFor(strings.language)}',
                 ),
                 AppSpacing.vSm,
 
@@ -279,9 +261,12 @@ class WorkerJobDetailScreen extends ConsumerWidget {
                     runSpacing: 8,
                     children: job.skills.map((s) {
                       return Chip(
-                        label: Text(s.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                        side: BorderSide.none,
+                        label: Text(
+                          s.name,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
+                        ),
+                        backgroundColor: AppColors.primaryTint,
+                        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.22)),
                       );
                     }).toList(),
                   ),
@@ -343,7 +328,7 @@ class WorkerJobDetailScreen extends ConsumerWidget {
     if (job.isExpired) {
       return AppCard(
         borderColor: AppColors.border,
-        backgroundColor: AppColors.border.withValues(alpha: 0.2),
+        backgroundColor: AppColors.surfaceMuted,
         child: Row(
           children: [
             const Icon(Icons.history_toggle_off_rounded, color: AppColors.textMuted, size: 24),
@@ -372,8 +357,15 @@ class WorkerJobDetailScreen extends ConsumerWidget {
     }
 
     return AppCard(
-      borderColor: AppColors.success,
-      backgroundColor: AppColors.success.withValues(alpha: 0.08),
+      borderColor: AppColors.primary.withValues(alpha: 0.35),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          AppColors.primaryTint,
+          AppColors.limeGlow.withValues(alpha: 0.45),
+        ],
+      ),
       child: Row(
         children: [
           const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 24),
@@ -384,7 +376,7 @@ class WorkerJobDetailScreen extends ConsumerWidget {
               children: [
                 Text(
                   isHindi ? 'सक्रिय व उपलब्ध शिफ्ट' : 'Active & Available Shift',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.success),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primaryDark),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -411,7 +403,14 @@ class WorkerJobDetailScreen extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.primary),
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 15, color: AppColors.primaryMid),
+        ),
         AppSpacing.hSm,
         Expanded(
           child: Column(
@@ -434,6 +433,76 @@ class WorkerJobDetailScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ApplyButton extends ConsumerStatefulWidget {
+  const _ApplyButton({super.key, required this.job, required this.strings});
+  final JobModel job;
+  final AppStrings strings;
+
+  @override
+  ConsumerState<_ApplyButton> createState() => _ApplyButtonState();
+}
+
+class _ApplyButtonState extends ConsumerState<_ApplyButton> {
+  bool _sending = false;
+
+  Future<void> _apply() async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(jobRepositoryProvider).applyForJob(widget.job.id);
+      if (mounted) ref.invalidate(appliedProvider(widget.job.id));
+    } catch (error) {
+      if (!mounted) return;
+      final message = error is PostgrestException && error.code == 'P0001'
+          ? error.message : widget.strings.operationFailed;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final job = widget.job;
+    final strings = widget.strings;
+    final hindi = strings.language == AppLanguage.hindi;
+    final provider = appliedProvider(job.id);
+    return ref.watch(provider).when(
+      loading: () => const SizedBox(
+        height: AppDimensions.buttonHeight,
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              color: AppColors.primary,
+              strokeWidth: 2.5,
+            ),
+          ),
+        ),
+      ),
+      error: (_, _) => AppSecondaryButton(
+        label: hindi ? 'फिर कोशिश करें' : 'Retry status',
+        onPressed: () => ref.invalidate(provider),
+      ),
+      data: (applied) {
+        final open = job.isAvailableForShift && job.spotsRemaining > 0;
+        if (applied || !open) {
+          return AppSecondaryButton(
+            label: applied ? (hindi ? 'आवेदन भेज दिया' : 'Applied')
+                : (hindi ? 'आवेदन बंद हैं' : 'Applications closed'),
+            onPressed: null,
+          );
+        }
+        return AppPrimaryButton(
+          label: strings.applyNow, icon: Icons.send_rounded,
+          isLoading: _sending, onPressed: _apply,
+        );
+      },
     );
   }
 }

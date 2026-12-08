@@ -1,4 +1,5 @@
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createBrowserClient } from '@supabase/ssr';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
@@ -19,20 +20,9 @@ let _supabaseClient: SupabaseClient | null = null;
 export function getSupabaseClient(): SupabaseClient {
   if (!_supabaseClient) {
     if (!isSupabaseConfigured) {
-      console.warn(
-        '[LaganStaff Admin] Supabase credentials not configured in environment. Using fallback client.'
-      );
+      throw new Error('Supabase configuration is required.');
     }
-    _supabaseClient = createClient(
-      supabaseUrl || 'https://placeholder-project.supabase.co',
-      supabasePublishableKey || 'placeholder-publishable-key',
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-        },
-      }
-    );
+    _supabaseClient = createBrowserClient(supabaseUrl, supabasePublishableKey);
   }
   return _supabaseClient;
 }

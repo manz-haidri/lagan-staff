@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/widgets/app_cards.dart';
@@ -87,9 +88,14 @@ class _Step1JobInfoState extends ConsumerState<Step1JobInfo> {
                   return ChoiceChip(
                     label: Text(strings.localizedName(cat.name)),
                     selected: isSelected,
-                    selectedColor: AppColors.primary.withValues(alpha: 0.15),
+                    backgroundColor: AppColors.surfaceMuted,
+                    selectedColor: AppColors.primaryTint,
+                    side: BorderSide(
+                      color: isSelected ? AppColors.primary : AppColors.border,
+                      width: isSelected ? 1.5 : 1.0,
+                    ),
                     labelStyle: TextStyle(
-                      color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                      color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 13,
                     ),
@@ -103,7 +109,7 @@ class _Step1JobInfoState extends ConsumerState<Step1JobInfo> {
               );
             },
             loading: () => AppLoader(message: strings.loadingCategories),
-            error: (e, _) => Text('${strings.categoryLoadError}$e'),
+            error: (e, _) => Text(strings.operationFailed),
           ),
           AppSpacing.vLg,
 
@@ -130,10 +136,15 @@ class _Step1JobInfoState extends ConsumerState<Step1JobInfo> {
                     return FilterChip(
                       label: Text(strings.localizedName(skill.name)),
                       selected: isSelected,
-                      selectedColor: AppColors.success.withValues(alpha: 0.15),
-                      checkmarkColor: AppColors.success,
+                      backgroundColor: AppColors.surfaceMuted,
+                      selectedColor: AppColors.primaryTint,
+                      checkmarkColor: AppColors.primaryDark,
+                      side: BorderSide(
+                        color: isSelected ? AppColors.primary : AppColors.border,
+                        width: isSelected ? 1.5 : 1.0,
+                      ),
                       labelStyle: TextStyle(
-                        color: isSelected ? AppColors.success : AppColors.textPrimary,
+                        color: isSelected ? AppColors.primaryDark : AppColors.textPrimary,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         fontSize: 12,
                       ),
@@ -175,9 +186,17 @@ class _Step1JobInfoState extends ConsumerState<Step1JobInfo> {
                           ? () => formNotifier.updateWorkersNeeded(formState.workersNeeded - 1)
                           : null,
                     ),
-                    Text(
-                      '${formState.workersNeeded}',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryTint,
+                        borderRadius: AppDimensions.roundedPill,
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                      ),
+                      child: Text(
+                        '${formState.workersNeeded}',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primaryDark),
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.add_circle_outline_rounded),
